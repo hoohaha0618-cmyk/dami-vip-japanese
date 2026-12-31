@@ -49,7 +49,7 @@ var TVS = (function () {
         videoId: null, step: 0, subMode: 'both', rate: 1, loop: false,
         saved: [], progress: null
       },
-      lastReaction: { text: '일상 회화 · 식당/약속 비중 상향 반영 완료 (+20%p)', at: '2026-11-27', by: '조인성 원장' }
+      lastReaction: { text: '일상 회화 · 식당/약속 비중 상향 반영 완료 (+20%p)', at: '2026-12-30', by: '조인성 원장' }
     };
   }
 
