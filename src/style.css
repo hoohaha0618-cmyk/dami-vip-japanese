@@ -1295,3 +1295,74 @@ input,textarea,select{font-family:inherit;color:inherit}
   .vtSeg button{padding:0 8px;font-size:10px}
   .vtCardHd .tmr{font-size:15px}
 }
+
+/* ============================================================
+   🇯🇵 한자 후리가나(<ruby>) — 기본 ON · 상단 あ 버튼으로 ON/OFF
+   ============================================================ */
+ruby{ruby-position:over;ruby-align:center;font-style:normal;font-weight:inherit}
+rt{font-size:.56em;font-weight:600;color:#9A7C56;line-height:1.05;letter-spacing:0;font-style:normal;font-weight:700}
+html.no-furi rt{display:none}
+.fbCard.dark rt{color:#FFD79B}
+.callLine rt,.callLog .l rt{color:#A8702E}
+.vtSubJa rt{font-size:.5em;color:#A8702E;font-weight:800}
+.vtSubBox.tight .vtSubJa rt{font-size:.47em}
+.vtSubBox.vtIntro .vtSubJa rt{color:#8A7660}
+#furiBtn{font-size:14px;font-weight:900;color:#8A5A2B;letter-spacing:-.02em}
+#furiBtn.off{color:#B9AA97;background:#F7F1E7}
+#furiBtn small{font-size:8px;font-weight:900;margin-left:1px}
+
+/* --- 데일리 레벨 테스트 (10문제) --- */
+.testHead .th-l em{font-style:normal;font-size:11px;font-weight:900;color:#8A5A2B;background:#fff;border:1px solid rgba(222,138,43,.3);border-radius:99px;padding:1px 8px;margin-left:5px}
+.lvPills .lvPill{min-width:21px;text-align:center;padding:4px 5px}
+.qJa{margin-top:8px;padding:9px 12px;border-radius:11px;background:#FFF9EE;border:1px solid rgba(222,138,43,.22);font-size:15px;font-weight:900;line-height:1.4;color:#231A12;word-break:keep-all;overflow-wrap:anywhere}
+.qAudio{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.qAudioHint{font-size:10px;color:var(--muted);font-weight:700}
+.rvList{display:flex;flex-direction:column;gap:6px}
+.rvRow{border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px 10px}
+.rvRow.pass{border-color:rgba(78,138,103,.35);background:#F7FBF8}
+.rvRow.fail{border-color:rgba(196,85,60,.3);background:#FEF8F6}
+.rvTop{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900}
+.rvN{font-size:10px;font-weight:900;background:#FFF1D9;color:#8A5A2B;border-radius:6px;padding:2px 5px}
+.rvTag{font-weight:800;color:var(--ink2)}
+.rvTop .sp{flex:1}
+.rvSc{font-size:10.5px;font-weight:900;color:#2C6047;white-space:nowrap}
+.rvRow.fail .rvSc{color:#A8442F}
+.rvBody{margin-top:5px;font-size:11px;line-height:1.6;color:var(--ink2)}
+.rvBody b{font-size:9px;font-weight:900;color:#8A5A2B;background:#FFF1D9;border-radius:5px;padding:1px 5px;margin-right:4px}
+.rvAns{font-weight:800;color:#2B241C}
+.rvMine{margin-top:2px}
+.rvWhy{margin-top:3px;color:var(--ink2)}
+@media (max-width:900px){
+  .qJa{font-size:14.5px}
+  .opt{font-size:12px}
+}
+
+.vtSubBox.tight2{gap:1px;padding-top:6px;padding-bottom:6px}
+.vtSubBox.tight2 .vtSubJa{font-size:13.5px;line-height:1.22}
+.vtSubBox.tight2 .vtSubKo{font-size:10px;line-height:1.3}
+.vtSubBox.tight2 .vtSubJa rt{font-size:.46em}
+@media (max-width:900px){
+  .vtSubBox.tight2 .vtSubJa{font-size:12.5px}
+  .vtSubBox.tight2 .vtSubKo{font-size:9.5px}
+}
+
+/* 후리가나(<rt>)가 위 줄·라벨에 닿지 않도록 읽기 여유 */
+.sh-sub{line-height:1.75}
+.dpItem .en,.dpSheet .dpItem .en{line-height:1.55}
+.dpEx .en{line-height:1.55}
+.pat .en{margin-top:6px;line-height:1.55}
+.drillPat{line-height:1.55}
+.drillHintBox{line-height:1.7}
+.vtLineTx .en{line-height:1.55}
+.vtDrEn{line-height:1.55}
+.qTxt{line-height:1.65}
+.qJa{line-height:1.55}
+.msg .bub .en{line-height:1.6}
+.rcRow .t{line-height:1.65}
+#armory .amChip .en{line-height:1.45}
+.opt{line-height:1.6}
+.rvBody{line-height:1.75}
+.vtSavedItem .en{line-height:1.55}
+.qbtn .b,.boothRow .tx .b{line-height:1.6}
+.pat .en{margin-top:9px}
+.pat .say{margin-top:8px}

@@ -19,6 +19,7 @@ Run: PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers \
 """
 import functools
 import http.server
+import re
 import pathlib
 import shutil
 import sys
@@ -92,10 +93,12 @@ def sub_state(page):
       var r = window.TVEOPEN.theaterRuntime();
       var cs = getComputedStyle(box);
       return { mode: r.subMode, boxSub: box.getAttribute('data-sub'), badge: document.getElementById('vtBadge').textContent,
-               ja: ja.textContent, ko: ko.textContent, em: em ? em.textContent : null,
+               ja: ja.getAttribute('data-ja') || ja.textContent, jaHtml: ja.innerHTML, rubyN: ja.querySelectorAll('rt').length,
+               ko: ko.getAttribute('data-ko') || ko.textContent, koHtml: ko.innerHTML, em: em ? em.textContent : null,
                jaVis: vis(ja), koVis: vis(ko), emVis: vis(em), time: document.getElementById('vtSubTime').textContent,
                ac: r.activeCue, mc: r.mountCount, intro: box.classList.contains('vtIntro'),
                boxH: Math.round(box.getBoundingClientRect().height), boxOverflow: cs.overflow,
+               boxScroll: box.scrollHeight, boxClient: box.clientHeight, clipped: box.scrollHeight > box.clientHeight + 1,
                listScroll: (function(){ var l = document.getElementById('vtLineList'); return l ? Math.round(l.scrollTop) : -1; })() };
     })()""")
 
@@ -157,6 +160,29 @@ def run_viewport(browser, name, w, h, mobile):
     check('%s #vtSubBox 고정 높이 %dpx · overflow hidden' % (name, 132 if mobile else 128),
           abs(st['boxH'] - (132 if mobile else 128)) <= 1 and st['boxOverflow'] == 'hidden', (st['boxH'], st['boxOverflow']))
     check('%s 첫 대사 전 인트로 안내(빈 자막 박스 아님)' % name, st['intro'] and ('인트로' in st['ja']) and len(st['ko']) > 0, st['ja'][:30])
+    # ---- 한자 후리가나(<ruby>) 기본 표시 확인 ----
+    page.evaluate("window.__vtForceTime = %f; TVEOPEN.theaterTick();" % (cues_for_ruby := page.evaluate("VIDEO_THEATER.videos[0].cues[5].t + 0.4")))
+    page.wait_for_timeout(250)
+    rby = page.evaluate("""(function(){
+      var ja=document.getElementById('vtSubJa'), c=VIDEO_THEATER.videos[0].cues[5];
+      var rt=ja.querySelector('rt');
+      var shown = rt ? getComputedStyle(rt).display !== 'none' : false;
+      return { plain: ja.getAttribute('data-ja')===c.ja, rubyN: ja.querySelectorAll('rt').length,
+               hasRt: !!rt, rtShown: shown, fontPx: rt ? parseFloat(getComputedStyle(rt).fontSize) : 0,
+               jaPx: parseFloat(getComputedStyle(ja).fontSize), top: document.getElementById('furiBtn') ? document.getElementById('furiBtn').getAttribute('aria-pressed') : null };
+    })()""")
+    check('%s 한자 후리가나 기본 ON — #vtSubJa 에 <ruby>/<rt> %d개 · data-ja 는 원문 그대로' % (name, rby['rubyN']),
+          rby['plain'] and rby['hasRt'] and rby['rubyN'] >= 1 and rby['rtShown'] and rby['top'] == 'true', rby)
+    # 끄면 rt 숨김 · 다시 켜면 표시
+    furl = page.evaluate("""(function(){
+      var rt=document.getElementById('vtSubJa').querySelector('rt');
+      document.getElementById('furiBtn').click();
+      var off = document.documentElement.classList.contains('no-furi') && rt && getComputedStyle(rt).display === 'none';
+      document.getElementById('furiBtn').click();
+      var on = !document.documentElement.classList.contains('no-furi') && rt && getComputedStyle(rt).display !== 'none';
+      return { off: !!off, on: !!on };
+    })()""")
+    check('%s 후리가나 あ 버튼 — 끄면 <rt> 숨김 · 다시 켜면 표시' % name, furl['off'] and furl['on'], furl)
 
     # ---- 자막 모드 연타: both → none → ja → ko → both → none → ja ----
     fi0 = frame_info(page)
@@ -190,12 +216,18 @@ def run_viewport(browser, name, w, h, mobile):
     mism = []
     adv = 0
     sc_mid = None
+    clips = []
+    ruby_missing = []
     for i in range(0, 18):
         t_for = cues[i]['t'] + 0.4
         page.evaluate("window.__vtForceTime = %f; TVEOPEN.theaterTick();" % t_for)
         page.wait_for_timeout(140)
         s = sub_state(page)
         hs.add(s['boxH'])
+        if s['clipped']:
+            clips.append((i, s['boxScroll'] - s['boxClient'], cues[i]['ja'][:24]))
+        if re.search(r'[\u4e00-\u9fff]', cues[i]['ja']) and s['rubyN'] < 1:
+            ruby_missing.append((i, cues[i]['ja'][:24]))
         if s['ac'] == i and s['ja'] == cues[i]['ja'] and s['ko'] == cues[i]['ko'] and s['jaVis'] and s['koVis']:
             adv += 1
         else:
@@ -209,6 +241,8 @@ def run_viewport(browser, name, w, h, mobile):
           sc1['win'] == sc0['win'] and sc1['doc'] == sc0['doc'] and sc1['sh'] == sc0['sh'] and sc_mid['sh'] == sc0['sh'], (sc0, sc_mid, sc1))
     check('%s scrollIntoView 호출 0회' % name, sc1['si'] == 0 and sc0['si'] == 0, sc1['si'])
     check('%s 18번 넘겨도 #vtSubBox 높이 고정 (%s)' % (name, sorted(hs)), hs == {132 if mobile else 128}, hs)
+    check('%s 18개 대사 모두 후리가나 표시(한자 있는 줄 전부 <ruby>)' % name, not ruby_missing, ruby_missing[:3])
+    check('%s 18개 대사 #vtSubBox 넘침(잘림) 없음' % name, not clips, clips[:3])
     if mobile:
         check('%s 모바일: 목록 자체는 스크롤하지 않고(max-height:none) 바깥 스크롤도 0 유지' % name, lst == 0 and sc1['sh'] == sc0['sh'], (lst, sc1['sh']))
     else:
@@ -257,6 +291,32 @@ def run_viewport(browser, name, w, h, mobile):
     page.wait_for_timeout(800)
     r3 = rt(page)
     check('%s お仕事インタビュー 선택 → mountCount 3 · youtubeId ijKwamrUFkM · cues 197' % name, r3 and r3['mc'] == 3 and r3['yid'] == 'ijKwamrUFkM' and r3['cues'] == 197, r3)
+
+    # ---- 전체 대본(3편 394줄) 넘침(잘림) 0 · 후리가나 누락 0 스윕 ----
+    tot_n, tot_bad, tot_noruby = 0, [], []
+    for vid in ('omiyage-ep279', 'taxi-ep280', 'shigoto-interview'):
+        if page.evaluate("TVEOPEN.theaterRuntime().videoId") != vid:
+            page.evaluate("TVEOPEN.theaterSelect('%s')" % vid)
+            wait_ready(page, 25000)
+            page.wait_for_timeout(500)
+        page.evaluate("TVEOPEN.theaterSub('both')")
+        sw = page.evaluate("""(function(){
+          var v = null; var r = TVEOPEN.theaterRuntime();
+          VIDEO_THEATER.videos.forEach(function(x){ if (x.id === r.videoId) v = x; });
+          var bad = [], noRuby = [];
+          window.__vtForceTime = v.cues[0].t + 0.4; TVEOPEN.theaterTick();
+          for (var i = 0; i < v.cues.length; i++) {
+            window.__vtForceTime = v.cues[i].t + 0.4; TVEOPEN.theaterTick();
+            var box = document.getElementById('vtSubBox');
+            var ja = document.getElementById('vtSubJa');
+            if (box.scrollHeight > box.clientHeight + 1) bad.push([v.id, i, box.scrollHeight - box.clientHeight, v.cues[i].ja.slice(0, 20)]);
+            if (/[\u4e00-\u9fff]/.test(v.cues[i].ja) && ja.querySelectorAll('rt').length < 1) noRuby.push([v.id, i, v.cues[i].ja.slice(0, 20)]);
+          }
+          return { n: v.cues.length, bad: bad.slice(0, 6), badN: bad.length, noRuby: noRuby.slice(0, 6), noRubyN: noRuby.length };
+        })()""")
+        tot_n += sw['n']; tot_bad += sw['bad']; tot_noruby += sw['noRuby']
+    check('%s 전체 대본 %d줄 — #vtSubBox 잘림 0' % (name, tot_n), len(tot_bad) == 0, tot_bad[:4])
+    check('%s 전체 대본 %d줄 — 한자 있는 줄 후리가나 누락 0' % (name, tot_n), len(tot_noruby) == 0, tot_noruby[:4])
 
     # ---- 시어터 스크린샷 (영상 + 일+한 자막 바 + 모드 버튼) ----
     page.evaluate("TVEOPEN.theaterSelect('omiyage-ep279')")

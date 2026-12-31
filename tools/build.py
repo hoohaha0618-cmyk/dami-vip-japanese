@@ -11,12 +11,13 @@ def js(name):
     return (SRC / name).read_text(encoding='utf-8')
 
 scripts = '\n\n'.join([
-    js('portraits.js'), js('data.js'), js('videos.js'), js('state.js'), js('voice.js'), js('patterns.js'), js('dialog.js'), js('coach.js'), js('office.js'), js('ui.js')
+    js('portraits.js'), js('furi.js'), js('data.js'), js('videos.js'), js('state.js'), js('voice.js'), js('patterns.js'), js('dialog.js'), js('coach.js'), js('office.js'), js('ui.js')
 ])
 
 out = tpl.replace('/*__STYLE__*/', style)
 out = out.replace('<!--__BODY__-->', body)
 out = out.replace('/*__PORTRAITS__*/', js('portraits.js'))
+out = out.replace('/*__FURI__*/', js('furi.js'))
 out = out.replace('/*__DATA__*/', js('data.js'))
 out = out.replace('/*__VIDEOS__*/', js('videos.js'))
 out = out.replace('/*__STATE__*/', js('state.js'))

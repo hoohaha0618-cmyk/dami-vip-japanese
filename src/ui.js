@@ -142,19 +142,19 @@
      ============================================================ */
   function dayPatternHtml() {
     if (typeof DAILY === 'undefined' || !DAILY.patterns || !DAILY.patterns.length) return '';
-    var html = '<div class="dpTheme">' + esc(DAILY.theme || '') + '</div>';
+    var html = '<div class="dpTheme">' + furiHtml(DAILY.theme || '') + '</div>';
     html += DAILY.patterns.map(function (p) {
       var ex = (p.ex || []).map(function (e) {
         return '<div class="dpEx"><button class="dpSay" data-say-ai="' + esc(e.ja) + '" title="듣기">🔊</button>' +
-          '<div class="tx"><div class="en">' + esc(e.ja) + '</div><div class="ko">' + esc(e.ko) + '</div></div></div>';
+          '<div class="tx"><div class="en">' + furiHtml(e.ja) + '</div><div class="ko">' + esc(e.ko) + '</div></div></div>';
       }).join('');
       return '<div class="dpItem"><div class="dpTop"><span class="n">' + p.n + '</span>' +
-        '<div class="hd"><div class="en">' + esc(p.ja) + '</div><div class="ko">' + esc(p.ko) + '</div></div></div>' +
-        ex + '<div class="dpTip">' + esc(p.tip || '') + '</div></div>';
+        '<div class="hd"><div class="en">' + furiHtml(p.ja) + '</div><div class="ko">' + esc(p.ko) + '</div></div></div>' +
+        ex + '<div class="dpTip">' + furiHtml(p.tip || '') + '</div></div>';
     }).join('');
     if (DAILY.points && DAILY.points.length) {
       html += '<div class="dpPoints">' + DAILY.points.map(function (t) {
-        return '<div class="dpPoint">' + esc(t) + '</div>';
+        return '<div class="dpPoint">' + furiHtml(t) + '</div>';
       }).join('') + '</div>';
     }
     return html;
@@ -167,7 +167,7 @@
       kicker: 'MORNING PATTERN',
       title: '🌅 오늘의 아침 패턴 · Day ' + (DAILY.dayNo || ''),
       sub: (DAILY.date || '').slice(5).replace('-', '/') + ' (' + (DAILY.weekday || '') + ')' +
-        (DAILY.tripLabel ? ' · ' + DAILY.tripLabel : '') + (DAILY.note ? ' · ' + DAILY.note : ''),
+        (DAILY.tripLabel ? ' · ' + DAILY.tripLabel : '') + (DAILY.note ? ' · ' + furiHtml(DAILY.note) : ''),
       body: '<div class="dpSheet">' + dayPatternHtml() + '</div>',
       foot: foot
     });
@@ -215,7 +215,7 @@
         '<div class="em">' + b.scenario.emoji + '</div>' +
         '<div class="tx"><div class="a">부스 ' + b.booth.n + ' · ' + b.scenario.ko + (b.rec ? ' <span class="rec">원장 추천</span>' : '') +
         (b.trip ? ' <span class="tripBadge">여행 실전</span>' : '') + '</div>' +
-        '<div class="b">' + b.scenario.ja + ' · ' + b.scenario.level + ' · ' + b.scenario.minutes + '분</div></div>' +
+        '<div class="b">' + furiHtml(b.scenario.ja) + ' · ' + b.scenario.level + ' · ' + b.scenario.minutes + '분</div></div>' +
         '<div class="go">›</div></div>';
     }).join('');
     $('rotHint').textContent = TVS.dateLabel() + (S.dayShift ? ' (+' + S.dayShift + '일)' : '');
@@ -227,7 +227,7 @@
     }).join('');
 
     if ($('mQuick')) {
-      $('mQuick').innerHTML = '<button class="mqCard guide" data-mguide="1"><span class="e">🧭</span><span>오늘의 학습 순서<span class="s" id="mqGuideSub">현빈 · 1단계 레벨 체크</span></span></button>' +
+      $('mQuick').innerHTML = '<button class="mqCard guide" data-mguide="1"><span class="e">🧭</span><span>오늘의 학습 순서<span class="s" id="mqGuideSub">변우석 · 1단계 레벨 체크</span></span></button>' +
         '<button class="mqCard daypat" data-mdaypat="1"><span class="e">🌅</span><span>오늘의 아침 패턴<span class="s" id="mqDayPatSub">Day ' + ((typeof DAILY !== 'undefined' && DAILY.dayNo) || '') + ' · 예문·발음</span></span></button>' +
         '<button class="mqCard" data-mtheater="1"><span class="e">🎬</span><span>영상 쉐도잉 시어터<span class="s">30분 코스 · 일본어 팟캐스트·인터뷰 3종</span></span></button>' +
         '<button class="mqCard" data-mroom="principal"><span class="e">👑</span><span>원장실<span class="s">주간 로드맵</span></span></button>' +
@@ -236,7 +236,7 @@
         '<button class="mqCard" data-mroom="lounge"><span class="e">☕</span><span>라운지<span class="s">프리토킹</span></span></button>' + bl.map(function (b) {
         return '<button class="mqCard' + (b.rec ? ' rec' : '') + '" data-mbooth="' + b.booth.id + '"><span class="e">' + b.scenario.emoji + '</span>' +
           '<span>부스 ' + b.booth.n + ' · ' + b.scenario.ko + '<span class="s">' + (b.rec ? '👑 원장 추천' : b.scenario.level + ' · ' + b.scenario.minutes + '분') + '</span></span></button>';
-      }).join('') + '<button class="mqCard" data-mact="test"><span class="e">🧪</span><span>레벨 테스트<span class="s">A1~C1 단계 판정</span></span></button>' +
+      }).join('') + '<button class="mqCard" data-mact="test"><span class="e">🧪</span><span>데일리 레벨 테스트<span class="s">10문제 · 약 5~7분</span></span></button>' +
         '<button class="mqCard meet" data-mact="allhands"><span class="e">🏛️</span><span>전체회의 소집<span class="s">6인 토론 · 결과 공유</span></span></button>' +
         '<button class="mqCard" data-mact="phone"><span class="e">📞</span><span>프리토킹 전화<span class="s">언제든 통화로 연습</span></span></button>' +
         '<button class="mqCard" data-mact="assemble"><span class="e">🧩</span><span>3초 문장 조립<span class="s">어순 → 바로 말하기</span></span></button>' +
@@ -286,7 +286,7 @@
   $('dnClose').onclick = function () { $('directorNote').classList.add('hidden'); };
 
   /* ============================================================
-     🧭 오늘의 학습 순서 · 현빈 튜터 가이드 (1-2-3)
+     🧭 오늘의 학습 순서 · 변우석 튜터 가이드 (1-2-3)
      ============================================================ */
   function guideData() {
     var st = TVS.guideSteps();
@@ -317,7 +317,7 @@
       if ($('guideMini')) $('guideMini').textContent = g.done + '/3' + (g.current ? ' · ' + g.current.n + '단계 진행' : ' · 완료');
     }
     if ($('mqGuideSub')) {
-      $('mqGuideSub').textContent = '현빈 · ' + (g.current ? g.current.n + '단계 ' + (g.current.short || g.current.title) : '3단계 완료 ✅');
+      $('mqGuideSub').textContent = '변우석 · ' + (g.current ? g.current.n + '단계 ' + (g.current.short || g.current.title) : '3단계 완료 ✅');
     }
   }
   function bindGuide(root) {
@@ -344,9 +344,9 @@
     var g = guideData();
     show({
       view: 'guide', kicker: 'TODAY’S LEARNING ORDER',
-      title: '🧭 오늘의 학습 순서', sub: '현빈 일상 회화 튜터 · 학습 순서 가이드 · ' + g.done + '/3 완료',
-      body: '<div class="staffHero" style="margin-bottom:10px"><img src="' + PORTRAITS['c_concierge'] + '" alt="현빈">' +
-        '<div class="tx"><div class="r">상담실장 · 학습 순서 가이드</div><div class="n">현빈<em>Hyunbin</em></div>' +
+      title: '🧭 오늘의 학습 순서', sub: '변우석 일상 회화 튜터 · 학습 순서 가이드 · ' + g.done + '/3 완료',
+      body: '<div class="staffHero" style="margin-bottom:10px"><img src="' + PORTRAITS['c_concierge'] + '" alt="변우석">' +
+        '<div class="tx"><div class="r">상담실장 · 학습 순서 가이드</div><div class="n">변우석<em>Byeon Wooseok</em></div>' +
         '<div class="b">' + (g.current ? '오늘은 이 3단계만 하시면 됩니다. 지금은 <b>' + g.current.n + '단계 · ' + esc(g.current.title) + '</b> 차례예요.' : '오늘 3단계를 모두 마쳤습니다. 내일 다시 정리해 둘게요.') + '</div></div></div>' +
         '<div class="gSteps big">' + guideStepsHtml(g) + '</div>' +
         '<div class="note" style="margin-top:10px">2·3단계는 조금 더 해도 좋습니다. 완료 표시는 이 기기의 저장 기록으로 자동으로 바뀝니다.</div>',
@@ -394,7 +394,7 @@
       var sw = TVS.weekSummary();
       return {
         title: '🗣️ 커리큘럼·분석실', sub: '시나리오 설계자와 레벨·데이터 분석가의 작업 공간',
-        body: '<div class="placeHero"><div class="em">📈</div><div class="tx"><div class="k">CURRICULUM & DATA LAB</div><div class="a">송중기 · 정해인</div>' +
+        body: '<div class="placeHero"><div class="em">📈</div><div class="tx"><div class="k">CURRICULUM & DATA LAB</div><div class="a">이투니 · 정해인</div>' +
           '<div class="b">다미 대표님의 실제 일정으로 케이스를 만들고, 매일의 테스트를 문장 단위로 분석합니다.</div></div></div>' +
           '<div class="bars">' + [['말하기 유창성', 74], ['표현 정확도', 68], ['여행 어휘', 81], ['비즈니스', 62]].map(function (b) {
             return '<div class="barRow"><div class="lb">' + b[0] + '</div><div class="tr"><div class="fl" style="width:' + b[1] + '%"></div></div><div class="vl">' + b[1] + '</div></div>';
@@ -411,7 +411,7 @@
           '<div class="b">정해진 대본 없이 편하게 일본어로 이야기하는 공간입니다. 밤 9시 전화 테스트 주제도 여기서 세팅됩니다.</div></div></div>' +
           '<div class="miniH">오늘의 프리토킹 주제<span class="sp"></span><span class="x">자유 주제</span></div>' +
           '<div class="qa">' + TVS.getBooths().map(function (b) {
-            return '<div class="row"><div class="av b">💬</div><div class="tx"><div class="e">' + esc(b.scenario.freeTalk[0]) + '</div>' +
+            return '<div class="row"><div class="av b">💬</div><div class="tx"><div class="e">' + furiHtml(b.scenario.freeTalk[0]) + '</div>' +
               '<div class="k">' + b.scenario.ko + ' 부스와 연결된 주제</div></div></div>';
           }).join('') + '</div>',
         foot: '<button class="btn amber" data-go="freetalk" style="flex:1">🗣️ 프리토킹 시작</button>' +
@@ -427,7 +427,7 @@
           '<div class="qa" style="margin-top:12px">' + bl.map(function (b) {
             return '<div class="row" data-booth="' + b.booth.id + '" style="cursor:pointer"><div class="av a">' + b.scenario.emoji + '</div><div class="tx">' +
               '<div class="e">부스 ' + b.booth.n + ' · ' + b.scenario.ko + (b.rec ? ' <span class="rec">원장 추천</span>' : '') + '</div>' +
-              '<div class="k">' + b.scenario.ja + ' · ' + b.scenario.blurb + '</div></div></div>';
+              '<div class="k">' + furiHtml(b.scenario.ja) + ' · ' + b.scenario.blurb + '</div></div></div>';
           }).join('') + '</div>',
         foot: '<button class="btn ghost" data-day="1" style="flex:1">📅 내일 부스 미리보기</button>'
       };
@@ -467,20 +467,20 @@
     show({
       view: 'booth', cls: 'wide', kicker: 'VIP ROLE-PLAY BOOTH ' + b.booth.n,
       title: '🎙️ 부스 ' + b.booth.n + ' · ' + sc.ko,
-      sub: TVS.dateLabel() + ' · ' + sc.ja + ' · ' + sc.level + ' · 약 ' + sc.minutes + '분' + (b.rec ? ' · <b style="color:#B5642A">원장 추천</b>' : '') + (b.trip ? ' · 🍁 <b style="color:#3A6B8A">여행 실전</b>' : ''),
+      sub: TVS.dateLabel() + ' · ' + furiHtml(sc.ja) + ' · ' + sc.level + ' · 약 ' + sc.minutes + '분' + (b.rec ? ' · <b style="color:#B5642A">원장 추천</b>' : '') + (b.trip ? ' · 🍁 <b style="color:#3A6B8A">여행 실전</b>' : ''),
       body:
         '<div class="placeHero"><div class="em">' + sc.emoji + '</div><div class="tx">' +
-        '<div class="k">TODAY’S SCENARIO</div><div class="a">' + sc.ko + ' <em>' + sc.ja + '</em></div>' +
+        '<div class="k">TODAY’S SCENARIO</div><div class="a">' + sc.ko + ' <em>' + furiHtml(sc.ja) + '</em></div>' +
         '<div class="b">' + sc.blurb + '</div></div></div>' +
         '<div class="miniH">🎯 핵심 패턴 2개<span class="sp"></span><span class="x">눌러서 입력창에 넣기</span></div>' +
         '<div class="patWrap">' + sc.patterns.map(function (p) {
-          return '<div class="pat"><div class="n">CORE PATTERN</div><div class="en">' + esc(p.ja) + '</div>' +
+          return '<div class="pat"><div class="n">CORE PATTERN</div><div class="en">' + furiHtml(p.ja) + '</div>' +
             '<div class="ko">' + esc(p.ko) + '</div><div class="say" data-say="' + esc(p.ja) + '">＋ 써 보기</div></div>';
         }).join('') + '</div>' +
         '<div class="miniH">💬 주요 질문 / 답변 예시<span class="sp"></span><span class="x">실제 대화 흐름</span></div>' +
         '<div class="qa">' + sc.qa.map(function (q) {
-          return '<div class="row"><div class="av a">Q</div><div class="tx"><div class="e">' + esc(q[0]) + '</div>' +
-            '<div class="k">A. ' + esc(q[1]) + '</div></div></div>';
+          return '<div class="row"><div class="av a">Q</div><div class="tx"><div class="e">' + furiHtml(q[0]) + '</div>' +
+            '<div class="k">A. ' + furiHtml(q[1]) + '</div></div></div>';
         }).join('') + '</div>' +
         '<div class="miniH">🎧 학습 모드 선택<span class="sp"></span><span class="x">바로 실행</span></div>' +
         '<div class="modes">' +
@@ -533,7 +533,7 @@
     }
     box.innerHTML = talkEntries.slice(-24).reverse().map(function (e) {
       return '<div class="lg"><span class="p">' + esc((e.place || '').replace(/^[^ ]+\s/, '')) + '</span>' +
-        '<span class="n">' + esc(e.who) + '</span><span class="t">' + esc(e.text) + '</span></div>';
+        '<span class="n">' + esc(e.who) + '</span><span class="t">' + furiHtml(e.text) + '</span></div>';
     }).join('');
   }
 
@@ -549,7 +549,7 @@
       sub: role + ' · ' + st.tag,
       body: '<div class="staffHero"><img src="' + PORTRAITS[st.photo] + '" alt="">' +
         '<div class="tx"><div class="r">' + st.role + '</div><div class="n">' + (st.name || st.en) + '<em>' + st.en + '</em></div>' +
-        '<div class="b">' + st.bio + '</div></div></div>' + liveHtml +
+        '<div class="b">' + furiHtml(st.bio) + '</div></div></div>' + liveHtml +
         '<div class="kv" style="margin-top:13px">' + st.stats.map(function (s) {
           return '<div class="c"><div class="l">' + s[0] + '</div><div class="v">' + s[1] + '</div></div>';
         }).join('') + '</div>' +
@@ -558,7 +558,7 @@
           return '<div class="todo' + (i === 0 ? ' done' : '') + '"><div class="c">' + (i === 0 ? '✓' : '') + '</div>' +
             '<div class="tx"><div class="t">' + t[0] + '</div><div class="s">' + t[1] + '</div></div></div>';
         }).join('') +
-        '<div class="pat" style="margin-top:12px"><div class="en">' + st.quote + '</div></div>',
+        '<div class="pat" style="margin-top:12px"><div class="en">' + furiHtml(st.quote) + '</div></div>',
       foot: staffFoot(st)
     });
     shFoot.querySelectorAll('[data-act]').forEach(function (el) {
@@ -590,9 +590,9 @@
   function chatTopHtml(sc, sess, mode) {
     var tutor = staffById('tutor');
     return '<div class="chatTop"><img src="' + PORTRAITS[tutor.photo] + '" alt="">' +
-      '<div class="tx"><div class="a">박보검 <span class="live">LIVE</span>' +
+      '<div class="tx"><div class="a">허남준 <span class="live">LIVE</span>' +
       '<span class="varChip">변주 ' + ((sess.variant % 9) + 1) + '</span></div>' +
-      '<div class="b">' + sc.ko + ' · ' + (mode === 'free' ? '자유 대화' : sc.ja) + '</div></div>' +
+      '<div class="b">' + sc.ko + ' · ' + (mode === 'free' ? '자유 대화' : furiHtml(sc.ja)) + '</div></div>' +
       '<button class="cbtnMini" id="chatRecap" title="오늘의 스피킹 리캡">📋<b id="chatRecapN" style="font-size:9px;margin-left:1px">0</b></button>' +
       '<button class="cbtnMini call" id="chatCall" title="전화 모드로">📞</button>' +
       '<button class="cbtnMini" id="chatVar" title="다른 상황 변주로 다시">🎲</button>' +
@@ -649,7 +649,7 @@
       var list = mode === 'free'
         ? ['Well, I usually...', 'That’s a good question.', 'In my case, ...']
         : [sc.patterns[0].ja, sc.patterns[1] ? sc.patterns[1].ja : sc.patterns[0].ja, 'すみません、もう一度お願いします。'];
-      c.innerHTML = list.map(function (t) { return '<button class="sug" data-sug="' + esc(t) + '">' + esc(t.length > 46 ? t.slice(0, 44) + '…' : t) + '</button>'; }).join('');
+      c.innerHTML = list.map(function (t) { return '<button class="sug" data-sug="' + esc(t) + '">' + furiHtml(t.length > 46 ? t.slice(0, 44) + '…' : t) + '</button>'; }).join('');
       c.querySelectorAll('[data-sug]').forEach(function (b) {
         b.onclick = function () { input.value = b.getAttribute('data-sug'); input.focus(); };
       });
@@ -660,7 +660,7 @@
       var el = document.createElement('div');
       el.className = 'msg';
       el.innerHTML = '<div class="av"><img src="' + PORTRAITS[tutor.photo] + '" alt=""></div>' +
-        '<div class="bub"><div class="en">' + esc(en) + '</div>' + (ko ? '<div class="ko">' + esc(ko) + '</div>' : '') +
+        '<div class="bub"><div class="en">' + furiHtml(en) + '</div>' + (ko ? '<div class="ko">' + esc(ko) + '</div>' : '') +
         '<button class="miniSpeak" data-say-ai="' + esc(en) + '" title="듣기">🔊</button></div>';
       msgs.appendChild(el); scrollMsgs();
       bindSpeakBtns(el);
@@ -707,15 +707,15 @@
       chat.ended = true;
       var avg = chat.scores.length ? Math.round(chat.scores.reduce(function (a, b) { return a + b; }, 0) / chat.scores.length) : 0;
       var el = document.createElement('div');
-      el.className = 'fbCard';
+      el.className = 'fbCard dark';
       el.style.background = 'linear-gradient(150deg,#20302A,#182420)'; el.style.color = '#EAF3EC';
       el.style.borderColor = 'rgba(143,192,164,.35)';
       var ids = chat.ids.filter(function (x) { return x !== 'misc'; });
       var labels = TPAT.describe(ids).filter(function (x, i, a) { return a.indexOf(x) === i; }).slice(0, 3);
       el.innerHTML = '<div class="hd" style="color:#8FC0A4">SESSION COMPLETE <span class="sp"></span><span class="sc" style="color:#FFD79B">평균 ' + avg + '점</span></div>' +
-        '<div class="fix" style="color:#EAF3EC"><span class="k" style="background:rgba(143,192,164,.2);color:#B9E3C7">오늘의 표현</span><span>' + esc(chat.sc.patterns[0].ja) + '</span></div>' +
-        (labels.length ? '<div class="fix" style="color:#EAF3EC"><span class="k" style="background:rgba(143,192,164,.2);color:#B9E3C7">누적 패턴</span><span>' + esc(labels.join(' · ')) + '</span></div>' : '') +
-        '<div class="fix" style="color:#EAF3EC"><span class="k" style="background:rgba(143,192,164,.2);color:#B9E3C7">다음에</span><span>같은 상황에서 ‘' + esc((chat.sc.patterns[1] || chat.sc.patterns[0]).ja.slice(0, 40)) + '…’를 써 보세요.</span></div>';
+        '<div class="fix" style="color:#EAF3EC"><span class="k" style="background:rgba(143,192,164,.2);color:#B9E3C7">오늘의 표현</span><span>' + furiHtml(chat.sc.patterns[0].ja) + '</span></div>' +
+        (labels.length ? '<div class="fix" style="color:#EAF3EC"><span class="k" style="background:rgba(143,192,164,.2);color:#B9E3C7">누적 패턴</span><span>' + furiHtml(labels.join(' · ')) + '</span></div>' : '') +
+        '<div class="fix" style="color:#EAF3EC"><span class="k" style="background:rgba(143,192,164,.2);color:#B9E3C7">다음에</span><span>같은 상황에서 ‘' + furiHtml((chat.sc.patterns[1] || chat.sc.patterns[0]).ja.slice(0, 40)) + '…’를 써 보세요.</span></div>';
       $('msgs').appendChild(el); scrollMsgs();
       TVS.sessionDone(chat.mode, chat.sc, chat.count);
       missionStep('roleplay');
@@ -803,17 +803,17 @@
     call = { sc: sc, id: scId, boothId: boothId || currentBoothId, free: isFree, sess: sess,
       on: false, sec: 0, count: 0, scores: [], ids: [], turns: [], log: [], handle: null,
       listening: false, speaking: false, lastTutor: '' };
-    var subLine = isFree ? '자유 대화 · 대본 없이 편하게' : sc.ja + ' · ' + sc.level + ' · ' + sc.minutes + '분';
+    var subLine = isFree ? '자유 대화 · 대본 없이 편하게' : furiHtml(sc.ja) + ' · ' + sc.level + ' · ' + sc.minutes + '분';
     var stt = TVOICE.sttOk();
     show({
       view: 'call', cls: 'chat', kicker: isFree ? 'LIVE FREE-TALK CALL' : 'LIVE VOICE ROLE-PLAY',
       title: '📞 ' + (isFree ? '프리토킹 전화' : sc.ko + ' · 전화 스피킹'), sub: '', bodyClass: 'chatBody',
       body: '<div class="chatShell"><div class="callStage">' +
         '<div class="callOrb" id="callOrb"><img src="' + PORTRAITS[tutor.photo] + '" alt=""></div>' +
-        '<div class="callWho">박보검</div>' +
+        '<div class="callWho">허남준</div>' +
         '<div class="callSub">전담 스피킹 튜터 · ' + subLine + '</div>' +
         '<div class="callTimer" id="callTimer">00:00</div>' +
-        '<div class="callLine" id="callLine">📞 <b>통화 시작</b>을 누르면 Park Bogum가 먼저 말을 겁니다<span class="k">마이크가 없어도 아래에 일본어로 입력하면 통화가 그대로 이어집니다</span></div>' +
+        '<div class="callLine" id="callLine">📞 <b>통화 시작</b>을 누르면 Heo Namjun가 먼저 말을 겁니다<span class="k">마이크가 없어도 아래에 일본어로 입력하면 통화가 그대로 이어집니다</span></div>' +
         '<div class="callStatus"><span class="pill" id="micPill">🎙️ 마이크 대기</span><span class="pill soft" id="ttsPill">🔊 음성 준비</span><span class="pill soft" id="callRecapPill">📋 리캡 0</span></div>' +
         '<div class="wave" id="wave" style="visibility:hidden"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
         '<div class="callBtns">' +
@@ -892,12 +892,12 @@
     function setTtsPill(state) {
       var p = $('ttsPill'); if (!p) return;
       p.className = 'pill soft ' + state;
-      p.textContent = state === 'speaking' ? '🔊 Park Bogum 말하는 중' : state === 'mute' ? '🔇 음성 꺼짐' : '🔊 음성 준비';
+      p.textContent = state === 'speaking' ? '🔊 Heo Namjun 말하는 중' : state === 'mute' ? '🔇 음성 꺼짐' : '🔊 음성 준비';
     }
     function addLog(text, me, ko) {
       var el = document.createElement('div');
       el.className = 'l' + (me ? ' me' : '');
-      el.innerHTML = esc(text) + (ko ? '<small>' + esc(ko) + '</small>' : '') +
+      el.innerHTML = furiHtml(text) + (ko ? '<small>' + esc(ko) + '</small>' : '') +
         (me ? '' : '<button class="miniSpeak" data-say-ai="' + esc(text) + '">🔊</button>');
       $('callLog').appendChild(el);
       $('callLog').scrollTop = $('callLog').scrollHeight;
@@ -907,7 +907,7 @@
       if (!call) return;
       if (en) call.lastTutor = en;
       var token = (call.sayToken = (call.sayToken || 0) + 1);
-      $('callLine').innerHTML = esc(en || call.lastTutor) + (ko ? '<span class="k">' + esc(ko) + '</span>' : '');
+      $('callLine').innerHTML = furiHtml(en || call.lastTutor) + (ko ? '<span class="k">' + esc(ko) + '</span>' : '');
       if (!repeat) addLog(en, false, ko);
       call.speaking = true;
       $('callOrb').classList.add('speaking');
@@ -989,7 +989,7 @@
       if (!text) return;
       call.count++;
       addLog(text, true);
-      /* ① 끊지 않는 통화 — 점수·교정 창을 띄우지 않고 Park Bogum의 다음 말로 바로 이어 간다 */
+      /* ① 끊지 않는 통화 — 점수·교정 창을 띄우지 않고 Heo Namjun의 다음 말로 바로 이어 간다 */
       var ask = askOf(call.sess);
       var res = TVS.analyze(text, sc, call.sess.turn, { ask: ask });
       var rec = TPAT.record(text, { mode: isFree ? 'phone' : 'call', sc: sc.id, score: res.score });
@@ -1099,12 +1099,12 @@
       var mm = ('0' + Math.floor(secs / 60)).slice(-2) + ':' + ('0' + (secs % 60)).slice(-2);
       var closing = TDLG.closing(sc, avg);
       var nextTip = items.length
-        ? '가장 약한 패턴은 <b>' + esc(items[items.length - 1].label) + '</b>입니다. 패턴 연습에서 한 번 더 돌려 보세요.'
+        ? '가장 약한 패턴은 <b>' + furiHtml(items[items.length - 1].label) + '</b>입니다. 패턴 연습에서 한 번 더 돌려 보세요.'
         : '오늘 나온 문장이 아직 적습니다. 한 번 더 통화하면 패턴이 더 쌓입니다.';
       show({
         view: 'call-report', cls: 'narrow', kicker: 'CALL REPORT',
         title: '📞 ' + (isFree ? '프리토킹 전화' : sc.ko) + ' 리포트',
-        sub: TVS.dateLabel() + ' · 박보검 · ' + (reason === 'script' ? '상황 마무리' : '통화 종료'),
+        sub: TVS.dateLabel() + ' · 허남준 · ' + (reason === 'script' ? '상황 마무리' : '통화 종료'),
         body: '<div class="callRepHero"><div class="em">📞</div><div class="tx"><div class="a">평균 ' + avg + '점</div>' +
           '<div class="b">' + esc(closing) + '</div></div></div>' +
           '<div class="kv" style="margin-top:11px">' +
@@ -1116,12 +1116,12 @@
           '<div class="miniH">📚 이번 통화에서 쌓인 패턴<span class="sp"></span><span class="x">' + (items.length ? items.length + '개' : '없음') + '</span></div>' +
           (items.length
             ? '<div class="patList">' + items.map(function (it) {
-              return '<div class="patRow"><div class="lb">' + esc(it.label) + '</div><div class="tr"><div class="fl" style="width:' + TPAT.master(it) + '%"></div></div>' +
+              return '<div class="patRow"><div class="lb">' + furiHtml(it.label) + '</div><div class="tr"><div class="fl" style="width:' + TPAT.master(it) + '%"></div></div>' +
                 '<div class="ct">' + (it.n || 0) + '회</div></div>';
             }).join('') + '</div>'
             : '<div class="note">이번 통화에서는 새 패턴이 잡히지 않았습니다. 조금 더 길게 말해 보면 패턴이 쌓입니다.</div>') +
           '<div class="miniH">💡 오늘의 표현</div>' +
-          '<div class="pat" style="border-radius:14px"><div class="en">' + esc(sc.patterns[0].ja) + '</div><div class="ko">' + esc(sc.patterns[0].ko || '') + '</div>' +
+          '<div class="pat" style="border-radius:14px"><div class="en">' + furiHtml(sc.patterns[0].ja) + '</div><div class="ko">' + esc(sc.patterns[0].ko || '') + '</div>' +
           '<div class="say" data-say-ai="' + esc(sc.patterns[0].ja) + '">🔊 듣기</div></div>' +
           '<div class="miniH">🎯 다음 연습</div><div class="note">' + nextTip + '</div>',
         foot: '<button class="btn ghost" id="crAgain">↺ 다시 걸기</button>' +
@@ -1237,7 +1237,7 @@
   function armoryHtml(sc) {
     var k = TCOACH.kit(sc);
     var chips = k.chips.map(function (c, i) {
-      return '<button class="amChip" data-chip="' + i + '"><span class="en">' + esc(c.ja) + '</span>' +
+      return '<button class="amChip" data-chip="' + i + '"><span class="en">' + furiHtml(c.ja) + '</span>' +
         '<span class="ko">' + esc(c.ko) + '</span><span class="sp2">🔊 눌러서 쓰기</span></button>';
     }).join('');
     return '<div id="armory"><div class="amBar">' +
@@ -1277,8 +1277,8 @@
   function recapItemHtml(it, i) {
     return '<div class="rcTurn' + (it.score != null && it.score >= 85 ? ' best' : '') + '">' +
       '<span class="rcN">' + (i + 1) + '</span>' +
-      '<div class="rcRow"><span class="k me">내가 말한</span><span class="t">' + esc(it.raw) + '</span></div>' +
-      '<div class="rcRow nat"><span class="k nat">' + (it.fromModel ? '원어민' : '다듬으면') + '</span><span class="t">' + esc(it.natural) + '</span></div>' +
+      '<div class="rcRow"><span class="k me">내가 말한</span><span class="t">' + furiHtml(it.raw) + '</span></div>' +
+      '<div class="rcRow nat"><span class="k nat">' + (it.fromModel ? '원어민' : '다듬으면') + '</span><span class="t">' + furiHtml(it.natural) + '</span></div>' +
       (it.point ? '<div class="rcPoint"><b>🎯</b><span>' + esc(it.point) + '</span></div>' : '') +
       '<div class="rcFollow">' +
       '<button data-rc-say="' + i + '">🔊 듣기</button>' +
@@ -1299,7 +1299,7 @@
       ' · 대화를 끊지 않고 끝까지 이어 갔습니다. 아래에서 원어민 표현을 그대로 따라 말해 보세요.</div></div></div>' +
       '<div class="miniH">🗣️ 문장별 리캡<span class="sp"></span><span class="x">' + r.n + '문장</span></div>' +
       '<div class="rcList">' + r.items.map(recapItemHtml).join('') + '</div>' +
-      (r.best && r.n > 1 ? '<div class="note" style="margin-top:8px">가장 좋았던 문장: “' + esc(r.best.natural) + '” (' + r.best.score + '점)</div>' : '') +
+      (r.best && r.n > 1 ? '<div class="note" style="margin-top:8px">가장 좋았던 문장: “' + furiHtml(r.best.natural) + '” (' + r.best.score + '점)</div>' : '') +
       (r.points.length ? '<div class="miniH">🎯 이번 세션 교정 포인트</div><div class="focusChips">' +
         r.points.map(function (p) { return '<span class="fchip">🔁 ' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
       '<div class="note" style="margin-top:10px">[🔊 듣기] → [🎤 따라 말하기] 순서로 한 번씩만 해도 입에 붙습니다. 마이크가 없으면 소리 내어 3번 따라 해 보세요.</div>';
@@ -1390,8 +1390,8 @@
     return '<div class="miniH">📋 오늘의 스피킹 리캡<span class="sp"></span><span class="x">' + r.n + '문장 · 평균 ' + r.avg + '점</span></div>' +
       '<div class="rcList">' + r.items.slice(0, 4).map(function (it, i) {
         return '<div class="rcTurn"><span class="rcN">' + (i + 1) + '</span>' +
-          '<div class="rcRow"><span class="k me">내가 말한</span><span class="t">' + esc(it.raw) + '</span></div>' +
-          '<div class="rcRow nat"><span class="k nat">' + (it.fromModel ? '원어민' : '다듬으면') + '</span><span class="t">' + esc(it.natural) + '</span></div>' +
+          '<div class="rcRow"><span class="k me">내가 말한</span><span class="t">' + furiHtml(it.raw) + '</span></div>' +
+          '<div class="rcRow nat"><span class="k nat">' + (it.fromModel ? '원어민' : '다듬으면') + '</span><span class="t">' + furiHtml(it.natural) + '</span></div>' +
           (it.point ? '<div class="rcPoint"><b>🎯</b><span>' + esc(it.point) + '</span></div>' : '') + '</div>';
       }).join('') + '</div>' +
       '<button class="btn ghost sm" id="crRecapBtn" style="margin-top:8px">📋 문장별 리캡 · 따라 말하기</button>';
@@ -1435,12 +1435,12 @@
   function asmCardHtml() {
     var a = asmState, d = a.queue[a.i];
     var slots = a.placed.length ? a.placed.map(function (p, i) {
-      return '<span class="slot cur" data-slot="' + i + '">' + esc(p.w) + '</span>';
+      return '<span class="slot cur" data-slot="' + i + '">' + furiHtml(p.w) + '</span>';
     }).join('') : '<span class="ph">아래 단어를 어순대로 톡톡 눌러 보세요</span>';
     var used = {};
     a.placed.forEach(function (p) { used[p.i] = 1; });
     var blocks = a.blocks.map(function (b, k) {
-      return '<button class="blk' + (used[b.i] ? ' used' : '') + '" data-blk="' + k + '">' + esc(b.w) + '</button>';
+      return '<button class="blk' + (used[b.i] ? ' used' : '') + '" data-blk="' + k + '">' + furiHtml(b.w) + '</button>';
     }).join('');
     var prog = a.queue.map(function (_, i) { return '<i class="' + (i <= a.i ? 'on' : '') + '"></i>'; }).join('');
     return '<div class="asmCard">' +
@@ -1474,7 +1474,7 @@
     if (hb) hb.onclick = function () {
       var box = $('asmHint'); if (!box) return;
       box.classList.remove('hidden');
-      box.innerHTML = '<b>힌트</b> ' + esc(a.queue[a.i].hint);
+      box.innerHTML = '<b>힌트</b> ' + furiHtml(a.queue[a.i].hint);
     };
     shBody.querySelectorAll('[data-blk]').forEach(function (b) {
       b.onclick = function () { tapBlock(+b.getAttribute('data-blk')); };
@@ -1535,7 +1535,7 @@
     var slots = $('asmSlots');
     if (slots) {
       slots.innerHTML = a.placed.length ? a.placed.map(function (p, j) {
-        return '<span class="slot cur" data-slot="' + j + '">' + esc(p.w) + '</span>';
+        return '<span class="slot cur" data-slot="' + j + '">' + furiHtml(p.w) + '</span>';
       }).join('') : '<span class="ph">아래 단어를 어순대로 톡톡 눌러 보세요</span>';
       slots.querySelectorAll('[data-slot]').forEach(function (s) {
         s.onclick = function () { removeSlot(+s.getAttribute('data-slot')); };
@@ -1553,7 +1553,7 @@
     var d = a.queue[a.i];
     return '<div class="asmSay"><div class="h">🗣️ 방금 만든 문장을 입으로 직접 말해 보세요!</div>' +
       '<div class="s">마이크로 말하거나 아래에 그대로 적어 주세요. 발음이 조금 달라도 괜찮아요.</div>' +
-      '<div class="target">“' + esc(d.ja) + '”</div>' +
+      '<div class="target">“' + furiHtml(d.ja) + '”</div>' +
       '<div class="btns"><button data-say-ai="' + esc(d.ja) + '">🔊 원어민 발음</button>' +
       '<button data-mic="ja-JP">🎤 말하기</button></div>' +
       '<div class="ttWrap" style="margin-top:9px"><textarea class="ttInput" id="asmInput" placeholder="말한 문장을 그대로 적어도 됩니다"></textarea></div>' +
@@ -1588,11 +1588,11 @@
       if (!a.counted[d.id]) { a.counted[d.id] = 1; a.ok++; }
       missionStep('assemble');
       if (out) out.innerHTML = '✓ 입에 붙었어요! · 일치도 ' + Math.round(sim * 100) + '% · ' + res.score + '점' +
-        '<small>“' + esc(text) + '” → “' + esc(d.ja) + '”</small>';
+        '<small>“' + furiHtml(text) + '” → “' + furiHtml(d.ja) + '”</small>';
     } else {
       sfx('err');
       if (out) out.innerHTML = '△ 거의 다 왔어요 · 일치도 ' + Math.round(sim * 100) + '%' +
-        '<small>원어민 발음을 한 번 듣고 다시 말해 보세요 · “' + esc(d.ja) + '”</small>';
+        '<small>원어민 발음을 한 번 듣고 다시 말해 보세요 · “' + furiHtml(d.ja) + '”</small>';
       TVOICE.say(d.ja);
     }
     shFoot.innerHTML = '<button class="btn ghost" id="asmRetry">다시 말하기</button>' +
@@ -1641,7 +1641,7 @@
      ============================================================ */
   function consultRoomView() {
     return {
-      title: '🤝 VIP 접견실 · 주간 총괄 상담', sub: '일상 회화 튜터 현빈 · 주 1회 총괄 원장 피드백',
+      title: '🤝 VIP 접견실 · 주간 총괄 상담', sub: '일상 회화 튜터 변우석 · 주 1회 총괄 원장 피드백',
       body: '<div id="consultBody"></div>',
       foot: '',
       after: function () { renderConsult(); }
@@ -1650,9 +1650,9 @@
   function openConsult() {
     show({
       view: 'consult', cls: 'wide', kicker: 'WEEKLY VIP SESSION',
-      title: '🤝 주간 총괄 상담 &amp; 피드백', sub: '일상 회화 튜터 현빈이 접수하고, 조인성 총괄 원장이 직접 답합니다.',
+      title: '🤝 주간 총괄 상담 &amp; 피드백', sub: '일상 회화 튜터 변우석이 접수하고, 조인성 총괄 원장이 직접 답합니다.',
       body: '<div class="staffHero" style="margin-bottom:6px"><img src="' + PORTRAITS['c_concierge'] + '" alt="">' +
-        '<div class="tx"><div class="r">상담실장 · VIP 컨시어지 겸 상담실장</div><div class="n">현빈<em>Hyunbin</em></div>' +
+        '<div class="tx"><div class="r">상담실장 · VIP 컨시어지 겸 상담실장</div><div class="n">변우석<em>Byeon Wooseok</em></div>' +
         '<div class="b">이번 주 기록을 정리해 두었습니다. 집중하고 싶은 상황만 골라 주시면 원장님께 바로 올립니다.</div></div></div>' +
         '<div id="consultBody"></div>',
       foot: '',
@@ -1863,7 +1863,7 @@
     if (!list.length) return '';
     return list.slice(0, max || 3).map(function (i) {
       return '<div class="fix"><span class="k ' + (i.kind === '문법' ? 'k-g' : i.kind === '문맥' ? 'k-c' : i.kind === '어휘' ? 'k-v' : 'k-f') + '">' + esc(i.kind) + '</span>' +
-        '<span>' + esc(i.msg) + '</span><span class="ded">-' + (i.w || 0) + '</span></div>';
+        '<span>' + furiHtml(i.msg) + '</span><span class="ded">-' + (i.w || 0) + '</span></div>';
     }).join('');
   }
   function strictCardHtml(res, rec, opts) {
@@ -1874,12 +1874,12 @@
     h += areaBarsHtml(res.areas);
     h += issuesHtml(res, opts.maxIssues || 3);
     if (res.corrected && !res.korean && !sameSentence(res.corrected, opts.raw)) {
-      h += '<div class="fix"><span class="k">교정</span><span>“' + esc(res.corrected) + '”</span></div>';
+      h += '<div class="fix"><span class="k">교정</span><span>“' + furiHtml(res.corrected) + '”</span></div>';
     }
-    if (res.model && opts.model !== false) h += '<div class="fix"><span class="k">모범</span><span>“' + esc(res.model) + '”</span></div>';
+    if (res.model && opts.model !== false) h += '<div class="fix"><span class="k">모범</span><span>“' + furiHtml(res.model) + '”</span></div>';
     if (rec && rec.ids && rec.ids.length) {
       var labels = TPAT.describe(rec.ids.filter(function (x) { return x !== 'misc'; })).slice(0, 2);
-      if (labels.length) h += '<div class="fix patLine"><span class="k">패턴</span><span>📚 ' + esc(labels.join(' · ')) + ' 누적</span></div>';
+      if (labels.length) h += '<div class="fix patLine"><span class="k">패턴</span><span>📚 ' + furiHtml(labels.join(' · ')) + ' 누적</span></div>';
     }
     return h;
   }
@@ -2131,56 +2131,77 @@
   }
 
   /* ============================================================
-     🧪 레벨별 실력 테스트 (A1 → C1 단계 · 적응형)
+     🧪 데일리 레벨 테스트 — 10문제 (JLPT N4–N3) · 문항당 10점 · 총점 100점
+     - 선택 8 + 듣기 1 + 말하기·영작 1 = 10문제 (약 5~7분)
+     - 진행 표시 1/10 … 10/10 · 결과 화면에서 10문제 전체 리뷰
      ============================================================ */
-  var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
-  var LEVEL_FLOOR = { A1: 10, A2: 30, B1: 50, B2: 70, C1: 86 };
-  var LEVEL_SPAN = { A1: 20, A2: 20, B1: 20, B2: 16, C1: 12 };
-
+  function levelDefs() {
+    return (typeof LEVEL_TEST !== 'undefined' && LEVEL_TEST && LEVEL_TEST.questions) ? LEVEL_TEST
+      : { title: '데일리 레벨 테스트', minutes: '약 5~7분', perPoint: 10, passScore: 60, levels: [], questions: [] };
+  }
   function levelMeta(lv) {
-    for (var i = 0; i < LEVEL_TEST.length; i++) if (LEVEL_TEST[i].level === lv) return LEVEL_TEST[i];
+    var L = levelDefs().levels || [];
+    for (var i = 0; i < L.length; i++) if (L[i].level === lv) return L[i];
     return null;
   }
+  function levelName(lv) { var m = levelMeta(lv); return m ? m.name : lv; }
+  function judgeLevel(score) {
+    var L = levelDefs().levels || [];
+    for (var i = 0; i < L.length; i++) if (score >= L[i].min) return L[i];
+    return L.length ? L[L.length - 1] : { level: 'A1', name: '입문 (N5)', desc: '' };
+  }
   function openTest() {
-    quiz = { idx: 1, results: [], answers: {}, done: false, judged: null };
-    renderTestStage();
+    quiz = { i: 0, results: [], answers: [], done: false };
+    renderTestQ();
   }
   function testPills() {
-    return '<div class="lvPills">' + LEVELS.map(function (lv) {
-      var r = null;
-      quiz.results.forEach(function (x) { if (x.level === lv) r = x; });
-      var cls = r ? (r.passed ? 'pass' : 'fail') : (lv === LEVELS[quiz.idx] ? 'cur' : '');
-      return '<span class="lvPill ' + cls + '">' + lv + (r ? (r.passed ? ' ✓' : ' ✕') : '') + '</span>';
-    }).join('<span class="lvArrow">›</span>') + '</div>';
+    var qs = levelDefs().questions;
+    return '<div class="lvPills">' + qs.map(function (_, k) {
+      var r = quiz.results[k];
+      var cls = r ? (r.ok ? 'pass' : 'fail') : (k === quiz.i ? 'cur' : '');
+      return '<span class="lvPill ' + cls + '">' + (r ? (r.ok ? '✓' : '✕') : (k + 1)) + '</span>';
+    }).join('') + '</div>';
   }
-  function renderTestStage() {
-    var st = LEVEL_TEST[quiz.idx];
-    var ans = quiz.answers[st.level] || (quiz.answers[st.level] = { choice: null, text: '' });
-    var choice = st.items[0], write = st.items[1];
-    var body = '<div class="testHead"><div class="th-l">레벨별 실력 테스트</div>' + testPills() +
-      '<div class="th-s">' + st.level + ' · ' + st.name + ' — ' + st.desc + '</div></div>';
-    body += '<div class="qBox"><div class="qTop"><span>Q1 · 문법·어휘</span><span class="sp"></span><span class="pt">' + st.level + '</span></div>' +
-      '<div class="qTxt">' + choice.q + '</div><div class="opts" data-q="0">' +
-      choice.opts.map(function (o, j) {
-        return '<button class="opt' + (ans.choice === j ? ' on' : '') + '" data-opt="' + j + '"><span class="rd"></span><span>' + esc(o) + '</span><span class="mk"></span></button>';
-      }).join('') + '</div></div>';
-    body += '<div class="qBox"><div class="qTop"><span>Q2 · 말하기 / 영작</span><span class="sp"></span><span class="pt">' + st.level + ' · ' + write.tag + '</span></div>' +
-      '<div class="qTxt">' + esc(write.prompt) + '</div>' +
-      '<div class="ttWrap"><textarea class="ttInput" id="lvWrite" placeholder="' + esc(write.ph) + '">' + esc(ans.text) + '</textarea>' + micHtml('en-US', 'micSm') + '</div>' +
-      '<div class="note" style="margin-top:6px">말해서 입력하거나 직접 적어 주세요. 문법·어휘·유창성·맥락 4축으로 채점합니다.</div></div>';
-    body += '<div class="note">레벨은 답변 수준에 따라 자동으로 오르내립니다 · 통과 기준 ' + 60 + '점 · 결과는 이 기기에 저장됩니다.</div>';
+  function testOptsHtml(q, i, ans) {
+    return '<div class="opts" data-q="' + i + '">' + q.opts.map(function (o, j) {
+      return '<button class="opt' + (ans.choice === j ? ' on' : '') + '" data-opt="' + j + '"><span class="rd"></span><span>' + furiHtml(o) + '</span><span class="mk"></span></button>';
+    }).join('') + '</div>';
+  }
+  function renderTestQ() {
+    var T = levelDefs(), qs = T.questions, total = qs.length;
+    var i = quiz.i, q = qs[i];
+    var ans = quiz.answers[i] || (quiz.answers[i] = { choice: null, text: '' });
+    var pt = T.perPoint || 10;
+    var body = '<div class="testHead"><div class="th-l">' + esc(T.title || '데일리 레벨 테스트') + ' <em>' + (i + 1) + ' / ' + total + '</em></div>' + testPills() +
+      '<div class="th-s">' + esc(q.level) + ' · ' + esc(q.tag) + ' — ' + esc(levelName(q.level)) + ' · 문항당 ' + pt + '점 · 총 ' + (total * pt) + '점</div></div>';
+    body += '<div class="qBox"><div class="qTop"><span>Q' + (i + 1) + ' · ' + esc(q.tag) + '</span><span class="sp"></span><span class="pt">' + esc(q.level) + ' · ' + pt + '점</span></div>';
+    body += '<div class="qTxt">' + furiHtml(q.q) + '</div>';
+    if (q.kind === 'listen') {
+      body += '<div class="qAudio"><button type="button" class="btn amber sm" data-say-ai="' + esc(q.audio) + '">🔊 문장 듣기</button>' +
+        '<span class="qAudioHint">몇 번이든 다시 들을 수 있어요</span></div>' + testOptsHtml(q, i, ans) + '</div>';
+      body += '<div class="note">듣기 문항이에요. 「ホット」의 ‘っ’ 같은 작은 소리를 귀로 잡아 보세요 · 답을 고른 뒤 아래 버튼을 누르세요.</div>';
+    } else if (q.kind === 'write') {
+      body += '<div class="ttWrap"><textarea class="ttInput" id="lvWrite" placeholder="' + esc(q.ph) + '">' + esc(ans.text) + '</textarea>' + micHtml('ja-JP', 'micSm') + '</div>' +
+        '<div class="note" style="margin-top:6px">말해서 입력하거나 직접 적어 주세요. 문법·어휘·유창성·맥락 4축으로 채점합니다.</div></div>';
+      body += '<div class="note">「〜ことにしました」를 꼭 넣어 한 문장으로 써 보세요 · 결과 화면에서 모범 답안을 함께 보여 드려요.</div>';
+    } else {
+      if (q.ja) body += '<div class="qJa">' + furiHtml(q.ja).replace(/\n/g, '<br>') + '</div>';
+      body += testOptsHtml(q, i, ans) + '</div>';
+      body += '<div class="note">정답을 고른 뒤 아래 버튼을 누르면 바로 다음 문제로 넘어갑니다 · 진행 ' + (i + 1) + ' / ' + total + '</div>';
+    }
     show({
-      view: 'test', cls: 'narrow', kicker: 'LEVEL PLACEMENT TEST',
-      title: '🧪 레벨별 실력 테스트',
-      sub: '정해인 레벨·데이터 분석가 · ' + st.level + ' 단계 (' + (quiz.results.length + 1) + '번째 단계)',
+      view: 'test', cls: 'narrow', kicker: 'DAILY LEVEL TEST · 10 QUESTIONS',
+      title: '🧪 ' + (T.title || '데일리 레벨 테스트'),
+      sub: '정해인 레벨·데이터 분석가 · ' + esc(q.level) + ' · ' + (i + 1) + ' / ' + total + ' 문제',
       body: body,
-      foot: '<button class="btn ghost" id="lvQuit">그만하기</button><button class="btn amber" style="flex:1" id="gradeBtn">이 단계 채점하고 ' + (quiz.idx === LEVELS.length - 1 ? '판정' : '다음') + '</button>',
-      after: bindTestStage
+      foot: '<button class="btn ghost" id="lvQuit">그만하기</button><button class="btn amber" style="flex:1" id="gradeBtn">' +
+        (q.kind === 'write' ? '채점하고 ' : '') + (i === total - 1 ? '결과 보기 ›' : '다음 문제 ›') + '</button>',
+      after: bindTestQ
     });
   }
-  function bindTestStage() {
-    var st = LEVEL_TEST[quiz.idx];
-    var ans = quiz.answers[st.level];
+  function bindTestQ() {
+    var qs = levelDefs().questions, i = quiz.i;
+    var ans = quiz.answers[i];
     shBody.querySelectorAll('.opts[data-q]').forEach(function (g) {
       g.querySelectorAll('.opt').forEach(function (b) {
         b.onclick = function () {
@@ -2193,76 +2214,64 @@
     var ta = $('lvWrite');
     if (ta) ta.oninput = function () { ans.text = ta.value; };
     bindMics(shBody);
+    speakBtns(shBody);
     $('lvQuit').onclick = function () { close(); };
-    $('gradeBtn').onclick = gradeStage;
+    $('gradeBtn').onclick = submitTestQ;
   }
-  function gradeStage() {
-    var st = LEVEL_TEST[quiz.idx];
-    var ans = quiz.answers[st.level] || {};
-    var choice = st.items[0], write = st.items[1];
-    if (ans.choice == null) { toast('Q1 문법 문제의 답을 골라 주세요', '🧪'); return; }
-    if (!String(ans.text || '').trim()) { toast('Q2 말하기/영작 답변을 입력해 주세요', '🧪'); return; }
-    var ok = ans.choice === choice.answer;
-    var res = TVS.gradeLevelItem(write, ans.text);
-    var stageScore = (ok ? 50 : 0) + Math.round(res.score * 0.5);
-    var result = { level: st.level, score: stageScore, passed: stageScore >= 60, choiceOk: ok,
-      choiceTag: choice.tag, choiceWhy: choice.why, writeScore: res.score, write: res, text: ans.text };
-    quiz.results.push(result);
-    sfx(ok ? 'ok' : 'err');
-    nextStage(result);
+  function submitTestQ() {
+    var T = levelDefs(), qs = T.questions, i = quiz.i, q = qs[i];
+    var ans = quiz.answers[i] || {};
+    var per = T.perPoint || 10;
+    if (q.kind === 'write') {
+      var text = String(ans.text || '').trim();
+      if (!text) { toast('일본어로 한 문장을 말하거나 적어 주세요', '🧪'); return; }
+      var res = TVS.gradeLevelItem({ keys: q.keys, level: q.level, minWords: q.minWords, prompt: q.q, model: q.model }, text);
+      var pts = Math.max(0, Math.min(per, Math.round(res.score / 100 * per)));
+      quiz.results[i] = { n: i + 1, kind: q.kind, area: q.area, tag: q.tag, level: q.level,
+        ok: res.score >= (T.passScore || 60), score: pts, raw: res.score, text: text, write: res,
+        model: q.model, why: q.why, opts: null, answer: null };
+      sfx(res.score >= 60 ? 'ok' : 'err');
+    } else {
+      if (ans.choice == null) { toast('보기에서 답을 하나 골라 주세요', '🧪'); return; }
+      var ok = ans.choice === q.answer;
+      quiz.results[i] = { n: i + 1, kind: q.kind, area: q.area, tag: q.tag, level: q.level, ok: ok,
+        score: ok ? per : 0, text: '', model: null, why: q.why, opts: q.opts, answer: q.answer, picked: ans.choice };
+      sfx(ok ? 'ok' : 'err');
+    }
+    if (i + 1 >= qs.length) { finishTest(); return; }
+    quiz.i = i + 1;
+    renderTestQ();
   }
-  function nextStage(result) {
-    var i = quiz.idx;
-    function tested(lv) { var t = false; quiz.results.forEach(function (r) { if (r.level === lv) t = true; }); return t; }
-    function judgedNow() {
-      for (var k = LEVELS.length - 1; k >= 0; k--) {
-        var pass = false;
-        quiz.results.forEach(function (r) { if (r.level === LEVELS[k] && r.passed) pass = true; });
-        if (pass) return LEVELS[k];
+  function finishTest() {
+    var T = levelDefs(), qs = T.questions;
+    var total = 0;
+    quiz.results.forEach(function (r) { if (r) total += (r.score || 0); });
+    total = Math.max(0, Math.min(100, Math.round(total)));
+    var jd = judgeLevel(total);
+    var judged = jd.level || 'A1';
+    /* 4축 영역 점수 — 문항 area 별 정답률 (쓰기 문항은 4축 채점값 반영) */
+    var acc = { grammar: [], vocabulary: [], fluency: [], context: [] };
+    quiz.results.forEach(function (r) {
+      if (!r) return;
+      if (r.kind === 'write' && r.write && r.write.areas) {
+        acc.grammar.push(r.write.areas.grammar); acc.vocabulary.push(r.write.areas.vocabulary);
+        acc.fluency.push(r.write.areas.fluency); acc.context.push(r.write.areas.context);
+      } else if (acc[r.area]) {
+        acc[r.area].push(r.ok ? 100 : 0);
       }
-      return 'A1';
-    }
-    if (result.passed) {
-      if (i >= LEVELS.length - 1) { finishTest('C1'); return; }
-      if (tested(LEVELS[i + 1])) { finishTest(judgedNow()); return; }
-      quiz.idx = i + 1;
-      toast('✅ ' + result.level + ' 통과 (' + result.score + '점) · 다음은 ' + LEVELS[quiz.idx] + ' 단계', '🧪');
-      renderTestStage();
-      return;
-    }
-    if (i === 0) { finishTest('A1'); return; }
-    if (tested(LEVELS[i - 1])) { finishTest(judgedNow()); return; }
-    quiz.idx = i - 1;
-    toast('△ ' + result.level + ' ' + result.score + '점 · ' + LEVELS[quiz.idx] + ' 단계를 다시 확인합니다', '🧪');
-    renderTestStage();
-  }
-  function finishTest(judged) {
-    var at = null;
-    quiz.results.forEach(function (r) { if (r.level === judged) at = r; });
-    var within = at ? Math.max(0, Math.min(1, (at.score - 40) / 60)) : 0.5;
-    var score = Math.round(LEVEL_FLOOR[judged] + within * LEVEL_SPAN[judged]);
-    score = Math.max(0, Math.min(100, score));
-    var writes = quiz.results.filter(function (r) { return r.write; });
-    var acc = 0, accN = 0;
-    quiz.results.forEach(function (r) { acc += r.choiceOk ? 1 : 0; accN++; });
-    var avg = { grammar: 0, vocabulary: 0, fluency: 0, context: 0 };
-    writes.forEach(function (r) {
-      avg.grammar += r.write.areas.grammar; avg.vocabulary += r.write.areas.vocabulary;
-      avg.fluency += r.write.areas.fluency; avg.context += r.write.areas.context;
     });
-    var n = writes.length || 1;
-    var areas = {
-      grammar: Math.round((avg.grammar / n) * 0.6 + (accN ? (acc / accN) * 100 : 0) * 0.4),
-      vocabulary: Math.round(avg.vocabulary / n),
-      fluency: Math.round(avg.fluency / n),
-      context: Math.round(avg.context / n)
-    };
-    /* 취약 포인트: 틀린 문항 태그 + 감점 사유 + 가장 낮은 영역 */
+    var areas = {};
+    ['grammar', 'vocabulary', 'fluency', 'context'].forEach(function (k) {
+      var a = acc[k];
+      areas[k] = a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : total;
+    });
+    /* 취약 포인트 — 틀린 문항 태그 + 쓰기 감점 사유 + 가장 낮은 영역 */
     var weak = [];
     quiz.results.forEach(function (r) {
-      if (!r.choiceOk) weak.push(r.choiceTag + ' (선택 문항)');
-      (r.write && r.write.issues ? r.write.issues : []).forEach(function (i) {
-        if (i.kind === '문법' || i.kind === '문맥') weak.push(i.tag);
+      if (!r) return;
+      if (!r.ok) weak.push('Q' + r.n + ' ' + r.tag);
+      if (r.kind === 'write' && r.write && r.write.issues) r.write.issues.forEach(function (it) {
+        if (it.kind === '문법' || it.kind === '문맥') weak.push(it.tag);
       });
     });
     var areaNames = { grammar: '문법', vocabulary: '어휘', fluency: '유창성', context: '맥락' };
@@ -2270,64 +2279,80 @@
     Object.keys(areas).forEach(function (k) { if (areas[k] < areas[lowest]) lowest = k; });
     weak.push(areaNames[lowest] + ' 보강 (' + areas[lowest] + '점)');
     var seen = {};
-    weak = weak.filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; }).slice(0, 3);
+    weak = weak.filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; }).slice(0, 4);
 
     var prevLevel = (TVS.placement() && TVS.placement().at !== TVS.dstr(TVS.today())) ? TVS.placement().level : null;
-    var saved = TVS.savePlacement({ level: judged, score: score, areas: areas, weak: weak, stages: quiz.results.map(function (r) {
-      return { level: r.level, score: r.score, passed: r.passed };
-    }), passed: quiz.results.filter(function (r) { return r.passed; }).map(function (r) { return r.level; }) });
-    quiz.done = true; quiz.judged = judged; quiz.score = score; quiz.areas = areas; quiz.weak = weak; quiz.prevLevel = prevLevel;
+    var saved = TVS.savePlacement({
+      level: judged, score: total, areas: areas, weak: weak,
+      stages: quiz.results.map(function (r) { return { n: r.n, level: r.level, tag: r.tag, score: r.score, passed: r.ok }; }),
+      passed: quiz.results.filter(function (r) { return r.ok; }).map(function (r) { return r.n; })
+    });
+    quiz.done = true; quiz.judged = judged; quiz.score = total; quiz.areas = areas; quiz.weak = weak; quiz.prevLevel = prevLevel;
     renderSide();
     sfx('ok');
     showTestResult();
+  }
+  function testReviewHtml() {
+    var qs = levelDefs().questions;
+    return quiz.results.map(function (r, i) {
+      if (!r) return '';
+      var q = qs[i] || {};
+      var extra = '';
+      if (!r.ok) {
+        if (r.kind === 'write') {
+          extra += (r.model ? '<div class="rvAns"><b>모범</b> “' + furiHtml(r.model) + '”</div>' : '');
+          extra += (r.text ? '<div class="rvMine"><b>내 답</b> ' + furiHtml(r.text) + '</div>' : '');
+        } else if (r.opts) {
+          extra += '<div class="rvAns"><b>정답</b> ' + furiHtml(r.opts[r.answer]) + '</div>';
+        }
+      }
+      if (r.why) extra += '<div class="rvWhy">' + furiHtml(r.why) + '</div>';
+      return '<div class="rvRow ' + (r.ok ? 'pass' : 'fail') + '">' +
+        '<div class="rvTop"><span class="rvN">Q' + r.n + '</span><span class="rvTag">' + esc(r.tag) + ' · ' + esc(r.level) + '</span>' +
+        '<span class="sp"></span><span class="rvSc">' + (r.ok ? '✓ ' : '✕ ') + r.score + ' / ' + (levelDefs().perPoint || 10) + '점</span></div>' +
+        (extra ? '<div class="rvBody">' + extra + '</div>' : '') + '</div>';
+    }).join('');
   }
   function showTestResult() {
     var judged = quiz.judged, score = quiz.score, areas = quiz.areas, weak = quiz.weak;
     var ring = 2 * Math.PI * 44, off = ring * (1 - score / 100);
     var prev = quiz.prevLevel;
     var prevNote = prev ? ('이전 판정 ' + prev + ' → ' + judged) : '이번 측정 결과가 프로필 레벨·점수에 반영되었습니다';
-    var msg = judged === 'C1' ? 'C1 · 실전 수준입니다. 뉘앙스와 설득 표현을 다듬을 단계입니다.'
-      : judged === 'B2' ? 'B2 · 중상급입니다. 이유·양보를 붙인 긴 문장이 가능합니다.'
-        : judged === 'B1' ? 'B1 · 중급입니다. 여행·일상 상황은 해내고, 시제·관사 정확도를 올리면 B2입니다.'
-          : judged === 'A2' ? 'A2 · 초급입니다. 기본 요청은 되고, 문장을 두 개로 늘리면 B1입니다.'
-            : 'A1 · 입문입니다. 짧은 문장부터 차근차근 쌓으면 빠르게 올라갑니다.';
-    var stageRows = quiz.results.map(function (r) {
-      return '<div class="stRow ' + (r.passed ? 'pass' : 'fail') + '"><span class="lv">' + r.level + '</span>' +
-        '<span class="sc">' + r.score + '점</span><span class="r">' + (r.passed ? '통과' : '미달') + ' · 문법 ' + (r.choiceOk ? 'O' : 'X') + ' · 영작 ' + r.writeScore + '점</span></div>';
-    }).join('');
-    var fixes = quiz.results.filter(function (r) { return r.write && r.write.corrected && r.text && !sameSentence(r.write.corrected, r.text); })
+    var jd = levelMeta(judged);
+    var msg = judged + ' · ' + (jd ? jd.name : '') + (jd && jd.desc ? ' — ' + jd.desc : '') + '.';
+    var right = quiz.results.filter(function (r) { return r && r.ok; }).length;
+    var fixes = quiz.results.filter(function (r) { return r && r.kind === 'write' && r.write && r.write.corrected && r.text && !sameSentence(r.write.corrected, r.text); })
       .map(function (r) {
-        return '<div class="fix"><span class="k">교정</span><span>' + esc(r.level) + ' · “' + esc(r.write.corrected) + '”</span></div>';
+        return '<div class="fix"><span class="k">교정</span><span>Q' + r.n + ' · “' + furiHtml(r.write.corrected) + '”</span></div>';
       }).join('');
     var body = '<div class="resultHero"><div class="ring"><svg viewBox="0 0 104 104">' +
       '<circle cx="52" cy="52" r="44" fill="none" stroke="#EEE3D0" stroke-width="9"></circle>' +
       '<circle cx="52" cy="52" r="44" fill="none" stroke="url(#glv)" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + ring + '" stroke-dashoffset="' + off + '"></circle>' +
       '<defs><linearGradient id="glv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C79A68"/><stop offset="1" stop-color="#DE8A2B"/></linearGradient></defs></svg>' +
-      '<div class="v">' + score + '<small>SCORE</small></div></div>' +
+      '<div class="v">' + score + '<small>/ 100</small></div></div>' +
       '<div class="tx"><div class="a">' + judged + ' <span class="lv">JUDGED LEVEL</span></div>' +
-      '<div class="b">' + msg + '<br>' + prevNote + '</div></div></div>' +
+      '<div class="b">' + esc(msg) + '<br>' + esc(prevNote) + ' · ' + right + ' / ' + quiz.results.length + '문제 정답</div></div></div>' +
       '<div class="miniH">📐 영역별 점수</div>' + areaBarsHtml(areas) +
-      '<div class="miniH">🪜 단계별 결과<span class="sp"></span><span class="x">' + quiz.results.length + '단계 응시</span></div>' +
-      '<div class="stList">' + stageRows + '</div>' +
+      '<div class="miniH">📝 10문제 전체 리뷰<span class="sp"></span><span class="x">' + right + ' / ' + quiz.results.length + ' 정답</span></div>' +
+      '<div class="rvList">' + testReviewHtml() + '</div>' +
       (fixes ? '<div class="miniH">✍️ 교정 문장</div><div class="fixBox">' + fixes + '</div>' : '') +
-      '<div class="miniH">🎯 취약 포인트</div><div class="focusChips">' + weak.map(function (x) { return '<span class="fchip">🔁 ' + esc(x) + '</span>'; }).join('') + '</div>' +
+      '<div class="miniH">🎯 취약 포인트</div><div class="focusChips">' + weak.map(function (x) { return '<span class="fchip">🔁 ' + furiHtml(x) + '</span>'; }).join('') + '</div>' +
       '<div class="miniH">📤 결과 공유</div>' + shareRowHtml('test') +
       '<div class="note" style="margin-top:8px">복사·메일·문자는 브라우저에서 기본 앱을 열어 보냅니다. 실제 발송은 직접 확인 후 눌러 주세요.</div>';
     show({
-      view: 'test-result', cls: 'narrow', kicker: 'LEVEL REPORT', title: '📈 레벨 판정 리포트',
-      sub: TVS.dateLabel() + ' · 정해인 레벨·데이터 분석가 · 판정 ' + judged + ' (' + score + '점)',
+      view: 'test-result', cls: 'narrow', kicker: 'LEVEL REPORT · 10 QUESTIONS', title: '📈 데일리 레벨 테스트 리포트',
+      sub: TVS.dateLabel() + ' · 정해인 레벨·데이터 분석가 · 판정 ' + judged + ' (' + score + '점 / 100)',
       body: body,
       foot: '<button class="btn ghost" id="lvAgain">↺ 다시 테스트</button><button class="btn amber" style="flex:1" id="lvBooth">🎙️ 부스로 연습</button>',
       after: function () {
         bindShareRow(shBody, function () { return TVS.levelTestText(); },
-          function () { return '[DAMI VIP] 레벨 판정 ' + judged + ' (' + score + '점)'; }, null,
+          function () { return '[DAMI VIP] 데일리 레벨 테스트 ' + judged + ' (' + score + '점 / 100)'; }, null,
           function () { showTestResult(); });
         $('lvAgain').onclick = openTest;
         $('lvBooth').onclick = function () { openBooth(currentBoothId); };
       }
     });
   }
-
   /* ============================================================
      🏛️ 전체회의 — 6인 소집 · 릴레이 토론 · 결과 리포트
      ============================================================ */
@@ -2451,18 +2476,18 @@
         '<div class="bars" style="margin-top:14px">' + [['말하기 유창성', Math.min(96, S.score + 4)], ['표현 정확도', Math.max(40, S.score - 5)], ['여행 어휘', Math.min(96, S.score + 9)], ['비즈니스', Math.max(38, S.score - 11)], ['전화 일본어', Math.max(40, S.score - 3)]].map(function (b) {
           return '<div class="barRow"><div class="lb">' + b[0] + '</div><div class="tr"><div class="fl" style="width:' + b[1] + '%"></div></div><div class="vl">' + b[1] + '</div></div>';
         }).join('') + '</div>' +
-        '<div class="miniH">🧪 레벨별 실력 테스트 (A1~C1)<span class="sp"></span><span class="x">' + (TVS.placement() ? TVS.placement().at + ' 판정' : '아직 미응시') + '</span></div>' +
+        '<div class="miniH">🧪 데일리 레벨 테스트 (10문제)<span class="sp"></span><span class="x">' + (TVS.placement() ? TVS.placement().at + ' 판정' : '아직 미응시') + '</span></div>' +
         (TVS.placement()
           ? '<div class="stRow pass" style="gap:10px"><span class="lv" style="width:auto;font-size:15px">' + TVS.placement().level + '</span>' +
-            '<span class="sc">' + TVS.placement().score + '점</span><span class="r">문법 ' + TVS.placement().areas.grammar + ' · 어휘 ' + TVS.placement().areas.vocabulary + ' · 유창성 ' + TVS.placement().areas.fluency + ' · 맥락 ' + TVS.placement().areas.context + '</span></div>' +
+            '<span class="sc">' + TVS.placement().score + '점 / 100</span><span class="r">문법 ' + TVS.placement().areas.grammar + ' · 어휘 ' + TVS.placement().areas.vocabulary + ' · 유창성 ' + TVS.placement().areas.fluency + ' · 맥락 ' + TVS.placement().areas.context + '</span></div>' +
             '<div class="focusChips" style="margin-top:7px">' + (TVS.placement().weak || []).map(function (x) { return '<span class="fchip">🔁 ' + esc(x) + '</span>'; }).join('') + '</div>'
-          : '<div class="note">레벨별 테스트(A1~C1)로 판정 레벨·측정 점수를 확인하세요. 결과는 프로필 카드에도 바로 반영됩니다.</div>') +
+          : '<div class="note">데일리 레벨 테스트(10문제)로 판정 레벨·측정 점수를 확인하세요. 결과는 프로필 카드에도 바로 반영됩니다.</div>') +
         '<div class="miniH">🧪 최근 테스트</div><div class="qa">' + tests.map(function (t) {
           return '<div class="row"><div class="av b">' + t.score + '</div><div class="tx"><div class="e">' + t.d + ' · ' + TVS.cefrOf(t.score) + '</div><div class="k">' + (t.score >= 72 ? '안정적' : '보완 필요') + ' · 오답 패턴 자동 수집</div></div></div>';
         }).join('') + '</div>' +
         '<div class="miniH">🎯 취약 표현<span class="sp"></span><span class="x">클릭해서 복습</span></div>' +
         '<div class="focusChips">' + S.weak.map(function (x) { return '<button class="fchip">🔁 ' + esc(x) + '</button>'; }).join('') + '</div>',
-      foot: '<button class="btn amber" style="flex:1" data-go="test">🧪 레벨 테스트 다시 보기</button>' + (S.allHands ? '<button class="btn ghost" data-go="allhands">🏛️ 전체회의 결과</button>' : '') + '<button class="btn ghost" data-go="consult">🤝 주간 상담</button>',
+      foot: '<button class="btn amber" style="flex:1" data-go="test">🧪 데일리 레벨 테스트 다시 보기</button>' + (S.allHands ? '<button class="btn ghost" data-go="allhands">🏛️ 전체회의 결과</button>' : '') + '<button class="btn ghost" data-go="consult">🤝 주간 상담</button>',
       after: function () {
         shFoot.querySelectorAll('[data-go]').forEach(function (el) {
           el.onclick = function () {
@@ -2522,7 +2547,7 @@
         '<div class="note" style="margin-top:10px">이 화면은 시연용입니다. 실제 결제·플랜 변경은 이루어지지 않습니다.</div>',
       foot: '<button class="btn ghost" style="flex:1" id="changePlan">플랜 변경 요청</button><button class="btn amber" id="receipt">영수증 보기</button>',
       after: function () {
-        $('changePlan').onclick = function () { toast('일상 회화 튜터 현빈이 플랜 변경을 접수했습니다 (시연)', '🤝'); };
+        $('changePlan').onclick = function () { toast('일상 회화 튜터 변우석이 플랜 변경을 접수했습니다 (시연)', '🤝'); };
         $('receipt').onclick = function () { toast('영수증은 메일로 발송됩니다 (시연)', '🧾'); };
       }
     });
@@ -2538,7 +2563,7 @@
     var m = it.mastery != null ? it.mastery : TPAT.master(it);
     var tone = m >= 75 ? 'good' : m >= 55 ? 'mid' : 'low';
     return '<div class="patRow ' + tone + '" data-pat="' + esc(it.id) + '">' +
-      '<div class="lb">' + esc(it.label) + (it.ko ? '<span class="ko">' + esc(it.ko) + '</span>' : '') + '</div>' +
+      '<div class="lb">' + furiHtml(it.label) + (it.ko ? '<span class="ko">' + esc(it.ko) + '</span>' : '') + '</div>' +
       '<div class="tr"><div class="fl" style="width:' + m + '%"></div></div>' +
       '<div class="ct">' + (it.n || 0) + '회 · ' + m + '%</div></div>';
   }
@@ -2573,15 +2598,15 @@
           : '<div class="note">' + (used.length ? '모든 패턴이 65% 이상입니다. 새 패턴을 쌓아 보세요.' : '패턴을 말해 보면 이곳에 쌓입니다. 지금은 기본 패턴으로 드릴을 시작합니다.') + '</div>') +
         (TCOACH.weakList().length ? '<div class="miniH">🕒 망각곡선 복습 대기<span class="sp"></span><span class="x">' + TCOACH.weakDue().length + '개 지금 · 전체 ' + TCOACH.weakList().length + '개</span></div>' +
           '<div class="focusChips">' + TCOACH.weakList().slice(0, 6).map(function (w) {
-            return '<button class="fchip" data-drillone="' + esc(w.id) + '">🔁 ' + esc(w.label) + ' · ' + (w.overdue ? '지금' : w.due) + '</button>';
+            return '<button class="fchip" data-drillone="' + esc(w.id) + '">🔁 ' + furiHtml(w.label) + ' · ' + (w.overdue ? '지금' : w.due) + '</button>';
           }).join('') + '</div>' : '') +
         (top.length ? '<div class="miniH">🔥 자주 쓴 패턴</div><div class="chips">' + top.map(function (it) {
-          return '<button class="sug" data-drillone="' + esc(it.id) + '">' + esc(it.label) + ' · ' + it.n + '회</button>';
+          return '<button class="sug" data-drillone="' + esc(it.id) + '">' + furiHtml(it.label) + ' · ' + it.n + '회</button>';
         }).join('') + '</div>' : '') +
         '<div class="miniH">🗂 전체 패턴<span class="sp"></span><span class="x">' + st.total + '개 카탈로그 · 눌러서 드릴</span></div>' +
         '<div class="patList all">' + catalog.slice(0, 60).map(patRow).join('') + '</div>' +
         (recents.length ? '<div class="miniH">🕘 최근 발화</div><div class="recList">' + recents.map(function (r) {
-          return '<div class="recRow"><div class="t">“' + esc(r.t) + '”</div><div class="m">' + esc(r.at || '') + ' · ' +
+          return '<div class="recRow"><div class="t">“' + furiHtml(r.t) + '”</div><div class="m">' + esc(r.at || '') + ' · ' +
             esc(TPAT.describe(r.ids).slice(0, 2).join(' / ')) + '</div></div>';
         }).join('') + '</div>' : '') +
         '<div class="miniH">➕ 내 패턴 직접 등록<span class="sp"></span><span class="x">~ 는 아무 표현이나</span></div>' +
@@ -2677,12 +2702,12 @@
       sub: '패턴을 보지 않고 말해 본 뒤, 틀을 확인하세요. 채점은 즉시 됩니다.',
       body: '<div class="drillCard">' +
         '<div class="drillTop"><span class="tag">' + esc(it.tag || 'PATTERN') + '</span><span class="sp"></span><span class="n">숙달 ' + (it.mastery || 0) + '% · ' + (it.n || 0) + '회</span></div>' +
-        '<div class="drillPat">' + esc(it.label) + '</div>' +
+        '<div class="drillPat">' + furiHtml(it.label) + '</div>' +
         (it.ko ? '<div class="drillKo">' + esc(it.ko) + '</div>' : '') +
         '<div class="drillAsk">' + (isSay ? '🎙️ 이 틀을 써서 실제 상황처럼 한 문장을 말해 보세요.' : '✍️ 이 틀을 써서 한 문장을 적어 보세요.') + '</div>' +
         '<div class="drillBtns"><button class="btn ghost sm" id="drillHint">힌트</button>' +
         (ex ? '<button class="btn ghost sm" data-say-ai="' + esc(ex) + '">🔊 예문 듣기</button>' : '') + '</div>' +
-        '<div class="drillHintBox hidden" id="drillHintBox"><b>예문</b> ' + esc(ex || '—') + (tip ? '<br><b>팁</b> ' + esc(tip) : '') + '</div>' +
+        '<div class="drillHintBox hidden" id="drillHintBox"><b>예문</b> ' + furiHtml(ex || '—') + (tip ? '<br><b>팁</b> ' + furiHtml(tip) : '') + '</div>' +
         '<div class="ttWrap" style="margin-top:10px"><textarea class="ttInput" id="drillInput" placeholder="' + (isSay ? '말한 문장을 그대로 적거나, 마이크로 말하세요' : '일본어로 한 문장') + '"></textarea>' + micHtml('en-US', 'micSm') + '</div>' +
         '<div id="drillResult"></div></div>',
       foot: '<button class="btn ghost" id="drillSkip">건너뛰기</button><button class="btn amber" style="flex:1" id="drillCheck">확인하고 채점</button>',
@@ -2719,8 +2744,8 @@
     var bar = '<div class="fbCard strict" style="margin-top:12px">' +
       strictCardHtml(res, null, { title: 'DRILL RESULT', raw: text, maxIssues: 3, model: !!(meta && meta.ex) }) +
       (ok ? '<div class="ok">✓ 목표 패턴을 정확히 썼습니다 · 숙달도 ' + r.mastery + '%</div>' : '<div class="ok" style="color:#A8442F">△ 아직 목표 수준이 아닙니다 · 다시 한 번 말해 보세요</div>') +
-      ((meta && meta.ex) ? '<div class="fix"><span class="k">예문</span><span>“' + esc(meta.ex) + '”</span></div>' : '') +
-      ((meta && meta.tip) ? '<div class="fix"><span class="k">팁</span><span>' + esc(meta.tip) + '</span></div>' : '') +
+      ((meta && meta.ex) ? '<div class="fix"><span class="k">예문</span><span>“' + furiHtml(meta.ex) + '”</span></div>' : '') +
+      ((meta && meta.tip) ? '<div class="fix"><span class="k">팁</span><span>' + furiHtml(meta.tip) + '</span></div>' : '') +
       '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost sm" id="drillRetry" style="flex:1">다시 말하기</button>' +
       '<button class="btn amber sm" id="drillNext" style="flex:1">다음 패턴 ›</button></div></div>';
     box.innerHTML = bar;
@@ -2873,7 +2898,7 @@
   function vtVidCard(v, curId) {
     return '<button type="button" class="vtVid' + (v.id === curId ? ' on' : '') + '" data-vid="' + esc(v.id) + '">' +
       '<span class="vtVidTop"><span class="slot">' + esc(v.slot || '') + '</span><span class="lvl">' + esc(v.level || '') + '</span><span class="dur">' + esc(v.durationLabel || '') + '</span></span>' +
-      '<span class="vtVidTitle"><span class="em">' + esc(v.emoji || '🎬') + '</span>' + esc(v.title || '') + '</span>' +
+      '<span class="vtVidTitle"><span class="em">' + esc(v.emoji || '🎬') + '</span>' + furiHtml(v.title || '') + '</span>' +
       '<span class="vtVidMeta">' + esc(v.channel || '') + ' · ' + esc(v.theme || '') + '</span></button>';
   }
   function vtSubBtn(mode, label) {
@@ -2887,7 +2912,7 @@
     return '<div class="vtWrap">' +
       '<div class="vtVideos">' + vtVideos().map(function (x) { return vtVidCard(x, v.id); }).join('') + '</div>' +
       (v.notice ? '<div class="vtNotice">' + esc(v.notice) + '</div>' : '') +
-      (v.blurb ? '<div class="vtBlurb">' + esc(v.blurb) + '</div>' : '') +
+      (v.blurb ? '<div class="vtBlurb">' + furiHtml(v.blurb) + '</div>' : '') +
       '<div class="vtGrid">' +
         '<div class="vtMain">' +
           '<div class="vtPlayer" id="vtPlayer">' +
@@ -2947,8 +2972,8 @@
     if (!a.length) return '<div class="vtEmpty">아직 저장한 표현이 없어요.<br>대본의 🎤 핵심 표현 옆 <b>☆</b> 를 누르면 여기 무기 창고에 쌓입니다.</div>';
     return a.map(function (s, i) {
       return '<div class="vtSavedItem" data-saved="' + i + '">' +
-        '<div class="tx"><div class="en">' + esc(s.ja) + '</div><div class="ko">' + esc(s.ko) + '</div>' +
-        '<div class="from">' + esc(s.videoTitle || '') + ' · ' + vtFmt(s.t) + '</div></div>' +
+        '<div class="tx"><div class="en">' + furiHtml(s.ja) + '</div><div class="ko">' + furiHtml(s.ko) + '</div>' +
+        '<div class="from">' + furiHtml(s.videoTitle || '') + ' · ' + vtFmt(s.t) + '</div></div>' +
         '<div class="acts"><button type="button" data-sv-say="' + i + '" title="듣기">🔊</button>' +
         '<button type="button" data-sv-go="' + i + '" title="그 문장 따라 말하기">🎤</button>' +
         '<button type="button" data-sv-del="' + i + '" title="무기 창고에서 빼기">✕</button></div></div>';
@@ -3013,10 +3038,10 @@
       return '<div class="vtLine' + (i === vt.activeCue ? ' on' : '') + (pr ? ' prac' : '') + '" data-line="' + i + '">' +
         '<button type="button" class="vtLineTime" data-line-play="' + i + '" title="이 대사 위치로 이동">' + vtFmt(ln.t) + '</button>' +
         '<div class="vtLineTx" data-line-play="' + i + '">' +
-          (pr ? '<div class="vtPracTag">🎤 ' + esc(pr.key || '핵심 표현') + '</div>' : '') +
-          '<div class="en">' + esc(ln.ja) + '</div>' +
-          '<div class="ko">' + esc(ln.ko) + '</div>' +
-          (pr && pr.tip ? '<div class="tip">💡 ' + esc(pr.tip) + '</div>' : '') +
+          (pr ? '<div class="vtPracTag">🎤 ' + furiHtml(pr.key || '핵심 표현') + '</div>' : '') +
+          '<div class="en">' + furiHtml(ln.ja) + '</div>' +
+          '<div class="ko">' + furiHtml(ln.ko) + '</div>' +
+          (pr && pr.tip ? '<div class="tip">💡 ' + furiHtml(pr.tip) + '</div>' : '') +
         '</div>' +
         '<div class="vtLineActs">' +
           '<button type="button" class="vtAct vtLineStar' + (on ? ' on' : '') + '" data-line-star="' + i + '" title="무기 창고에 저장">' + (on ? '★' : '☆') + '</button>' +
@@ -3092,13 +3117,24 @@
     } else {
       var fb = c ? null : vtSubFallback();
       if (em) em.style.display = 'none';
-      if (en) { en.style.display = showJa ? 'block' : 'none'; en.textContent = c ? c.ja : fb.ja; }
-      if (ko) { ko.style.display = showKo ? 'block' : 'none'; ko.textContent = c ? c.ko : fb.ko; }
+      if (en) { var jaTxt = c ? c.ja : fb.ja; en.style.display = showJa ? 'block' : 'none'; en.innerHTML = furiHtml(jaTxt); try { en.setAttribute('data-ja', jaTxt); } catch (e) { } }
+      if (ko) { var koTxt = c ? c.ko : fb.ko; ko.style.display = showKo ? 'block' : 'none'; ko.innerHTML = furiHtml(koTxt); try { ko.setAttribute('data-ko', koTxt); } catch (e) { } }
       if (tm) tm.textContent = c ? vtFmt(c.t) : vtFmt(vt.ct || 0);
       box.classList.toggle('vtIntro', !c);
-      /* 높이 고정 박스 — 폰트가 큰 기기에서도 긴 대사가 넘치지 않게 한 단계만 살짝 줄인다 */
-      box.classList.remove('tight');
+      /* 높이 고정 박스 — 폰트가 큰 기기에서도 긴 대사(후리가나 포함)가 넘치지 않게 단계적으로 살짝 줄인다.
+         tight → tight2 → 그래도 넘치면 이 줄만 폰트를 아주 조금씩 더 줄여 박스 안에 딱 맞춘다. */
+      box.classList.remove('tight'); box.classList.remove('tight2');
+      if (en) en.style.fontSize = ''; if (ko) ko.style.fontSize = '';
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('tight');
+      if (box.scrollHeight > box.clientHeight + 1) box.classList.add('tight2');
+      var shrinks = 0;
+      while (box.scrollHeight > box.clientHeight + 1 && shrinks < 14 && en && ko) {
+        shrinks++;
+        var jaFs = parseFloat((window.getComputedStyle ? window.getComputedStyle(en).fontSize : '') || '') || 12.5;
+        var koFs = parseFloat((window.getComputedStyle ? window.getComputedStyle(ko).fontSize : '') || '') || 10;
+        en.style.fontSize = Math.max(8, jaFs - 0.7) + 'px';
+        ko.style.fontSize = Math.max(7, koFs - 0.35) + 'px';
+      }
     }
     var bd = $('vtBadge');
     if (bd) bd.textContent = 'STEP ' + (vt.step + 1) + ' / ' + vtSteps().length + ' · ' + vtSubLabel(mode);
@@ -3409,15 +3445,15 @@
     var pr = vtPracAt(v, ln.t) || {};
     var saved = TVS.theaterIsSaved(vtCueId(v, i));
     return '<div class="vtDrHead">' +
-        '<div class="tt"><div class="k">SHADOWING · ' + esc(v.title) + '</div>' +
+        '<div class="tt"><div class="k">SHADOWING · ' + furiHtml(v.title) + '</div>' +
         '<div class="t">🎤 따라 말하기 <span class="n">' + (i + 1) + ' / ' + total + '</span></div></div>' +
         '<button type="button" class="sh-close" id="vtShadowClose" aria-label="닫기">✕</button></div>' +
       '<div class="vtDrBody">' +
         '<div class="vtDrCard">' +
-          '<div class="vtDrTime">' + vtFmt(ln.t) + (pr.key ? ' · 핵심 표현 <b>' + esc(pr.key) + '</b>' : '') + '</div>' +
-          '<div class="vtDrEn">' + esc(ln.ja) + '</div>' +
-          '<div class="vtDrKo">' + esc(ln.ko) + '</div>' +
-          (pr.tip ? '<div class="vtDrTip">💡 ' + esc(pr.tip) + '</div>' : '') +
+          '<div class="vtDrTime">' + vtFmt(ln.t) + (pr.key ? ' · 핵심 표현 <b>' + furiHtml(pr.key) + '</b>' : '') + '</div>' +
+          '<div class="vtDrEn">' + furiHtml(ln.ja) + '</div>' +
+          '<div class="vtDrKo">' + furiHtml(ln.ko) + '</div>' +
+          (pr.tip ? '<div class="vtDrTip">💡 ' + furiHtml(pr.tip) + '</div>' : '') +
         '</div>' +
         '<div class="vtDrPlayRow">' +
           '<button type="button" class="btn amber sm" id="vtDrPlay">▶ 이 대사 듣기</button>' +
@@ -3680,6 +3716,27 @@
         else if (tab === 'plan') openPlan();
       };
     });
+    /* 한자 후리가나(あ 루비) 켜기/끄기 — 기본 ON · 이 기기에만 저장 */
+    (function () {
+      var btn = $('furiBtn');
+      var on = true;
+      try { on = localStorage.getItem('dvj_furi_v1') !== '0'; } catch (e) { on = true; }
+      function applyFuri(v) {
+        on = !!v;
+        try { document.documentElement.classList.toggle('no-furi', !on); } catch (e) { }
+        if (btn) {
+          btn.classList.toggle('off', !on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.title = on ? '한자 위 히라가나(후리가나) 켜짐 — 눌러서 끄기' : '한자 위 히라가나(후리가나) 꺼짐 — 눌러서 켜기';
+        }
+      }
+      applyFuri(on);
+      if (btn) btn.onclick = function () {
+        applyFuri(!on);
+        try { localStorage.setItem('dvj_furi_v1', on ? '1' : '0'); } catch (e) { }
+        toast(on ? '한자 위 히라가나(후리가나)를 켰습니다' : '후리가나를 껐습니다 — 한자만 보입니다', 'あ');
+      };
+    })();
     $('soundBtn').onclick = function () {
       soundOn = !soundOn;
       $('soundBtn').textContent = soundOn ? '🔔' : '🔕';

@@ -59,7 +59,7 @@ ctx.eval(sim_test.STUB)
 ctx.eval(EXTRA)
 ctx.eval('__seed = 20261231;')
 ctx.eval("__viewport = { w: 1440, h: 900, mobile: false };")
-for name in ('data.js', 'videos.js', 'state.js', 'voice.js', 'patterns.js', 'dialog.js', 'coach.js', 'office.js', 'ui.js'):
+for name in ('furi.js', 'data.js', 'videos.js', 'state.js', 'voice.js', 'patterns.js', 'dialog.js', 'coach.js', 'office.js', 'ui.js'):
     ctx.eval((SRC / name).read_text(encoding='utf-8'))
 ctx.eval('TVEOPEN = window.TVEOPEN;')
 
@@ -216,12 +216,31 @@ check('TPAT.match: 〜てみてもいいですか → te_miru·te_mo_ii', "TPAT.
 check('TPAT.match: 〜ことにしました → koto_ni_suru', "TPAT.match('週末はここに行くことにしました。').indexOf('koto_ni_suru') >= 0", True)
 check('TPAT.match: 住んでますか → te_iru(い抜き)', "TPAT.match('どこに住んでますか。').indexOf('te_iru') >= 0", True)
 
-print('\n[8) 영상 데이터 개인정보]')
+print('\n[8) 개인정보 — 실명·연락처·주소 0건 (닉네임 이투니만 허용)]')
+import re as _re
 raw = (SRC / 'videos.js').read_text(encoding='utf-8')
-bad = [w for w in ('이건승', 'KUNSEUNG', 'Kunseung', 'GEONSEUNG', '8080-0705', '광명', '써밋플레이스', '일직동', '투니', 'TUNNI', 'tunni') if w in raw]
+bad = [w for w in ('이건승', 'KUNSEUNG', 'Kunseung', 'GEONSEUNG', '8080-0705', '광명', '써밋플레이스', '일직동') if w in raw]
+bad += _re.findall(r'TUNNI|tunni', raw)
+bad += _re.findall(r'(?<!이)투니', raw)
 print(('  ok   videos.js 개인정보 0건' if not bad else '  FAIL ' + ','.join(bad)))
 if bad:
     fails.append('privacy')
+# 전체 소스(초상화 base64 제외) + 배포 산출물 index.html 에서 실명·전화·주소·이메일 정규식 0건
+PRIV_RE = _re.compile(r'이건승|손가람|KUNSEUNG|GEONSEUNG|010-|8080-0705|광명|일직동|hooha0618@')
+priv_hits = []
+for fn in ('data.js', 'videos.js', 'ui.js', 'state.js', 'voice.js', 'patterns.js', 'dialog.js', 'coach.js', 'office.js', 'body.html', 'furi.js'):
+    txt = (SRC / fn).read_text(encoding='utf-8')
+    for m in PRIV_RE.finditer(txt):
+        priv_hits.append((fn, m.group(0)))
+idx_html = (SRC.parent / 'index.html')
+if idx_html.exists():
+    for m in PRIV_RE.finditer(idx_html.read_text(encoding='utf-8')):
+        priv_hits.append(('index.html', m.group(0)))
+ck('실명·전화·주소·이메일 정규식 0건 (이투니 닉네임은 허용)', not priv_hits, priv_hits[:4])
+ck('닉네임 이투니 = 스쿼드 이름(실전 롤플레이 매니저)으로만 사용', ("name: '이투니'" in (SRC / 'data.js').read_text(encoding='utf-8')) and ('이건승' not in (SRC / 'data.js').read_text(encoding='utf-8')))
+ck('단독 투니/TUNNI/tunni · 옛 배우 이름 0건 (data.js · ui.js · index.html)',
+   all(not _re.search(r'(?<!이)투니|TUNNI|tunni|현빈|박보검|송중기|Hyunbin|Bogum|Joongki', (SRC / f).read_text(encoding='utf-8')) for f in ('data.js', 'ui.js', 'body.html'))
+   and (not idx_html.exists() or not _re.search(r'(?<!이)투니|TUNNI|tunni|현빈|박보검|송중기|Hyunbin|Bogum|Joongki', idx_html.read_text(encoding='utf-8'))))
 
 print('\n[videos.js 스키마]')
 schema = ctx.eval("Object.keys(VIDEO_THEATER).join(',') + ' / video: ' + Object.keys(VIDEO_THEATER.videos[0]).join(',') + ' / cue: ' + Object.keys(VIDEO_THEATER.videos[0].cues[0]).join(',') + ' / practice: ' + Object.keys(VIDEO_THEATER.videos[0].practice[0]).join(',')")

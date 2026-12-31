@@ -23,7 +23,7 @@ var STAFF = [
     ]
   },
   {
-    id: 'scenario', name: '송중기', en: 'Song Joongki', role: '실전 롤플레이 매니저', enRole: 'Roleplay Manager',
+    id: 'scenario', name: '이투니', en: 'Ituni', role: '실전 롤플레이 매니저', enRole: 'Roleplay Manager',
     emoji: '🎬', photo: 's_scenario', room: 'analyze', color: '#A4682F',
     tag: '카페 · 쇼핑 · 식당/약속 실전 대본 제작',
     bio: '다미 대표님이 실제로 겪는 장면만 골라 상황극을 설계합니다. 카페 주문, 쇼핑 계산, 식당 예약과 약속 잡기— 여행과 일상에서 바로 쓰는 대본만 만듭니다.',
@@ -36,7 +36,7 @@ var STAFF = [
     ]
   },
   {
-    id: 'tutor', name: '박보검', en: 'Park Bogum', role: '쉐도잉·발음 코치', enRole: 'Shadowing & Pronunciation Coach',
+    id: 'tutor', name: '허남준', en: 'Heo Namjun', role: '쉐도잉·발음 코치', enRole: 'Shadowing & Pronunciation Coach',
     emoji: '🎤', photo: 't_speaking', room: 'booths', color: '#2C6047',
     tag: '쉐도잉 · 리듬·억양 · 축약(てる/ちゃう) 훈련',
     bio: '또박또박한 리듬과 자연스러운 억양을 잡아 주는 쉐도잉·발음 코치. 「住んでますか」「思ってるんで」처럼 실제 말에서 줄어드는 소리를 귀로 잡고 입으로 바로 내게 합니다.',
@@ -75,7 +75,7 @@ var STAFF = [
     ]
   },
   {
-    id: 'concierge', name: '현빈', en: 'Hyunbin', role: '일상 회화 튜터 · 학습 순서 가이드',
+    id: 'concierge', name: '변우석', en: 'Byeon Wooseok', role: '일상 회화 튜터 · 학습 순서 가이드',
     enRole: 'Everyday Conversation Tutor & Learning Guide',
     emoji: '🤝', photo: 'c_concierge', roleNote: '일상 회화 튜터 겸 학습 순서 가이드', room: 'consult', color: '#7B5A3A',
     short: '일상 회화 튜터 · 가이드',
@@ -320,109 +320,80 @@ var SCENARIOS = [
   }
 ];
 
-/* ---------- 일일 테스트 (참고용 — 레벨 테스트는 LEVEL_TEST) ---------- */
-var TEST_QUESTIONS = [
-  {
-    kind: 'choice', pts: 20,
-    q: '빈칸에 가장 자연스러운 표현은?<br><em>「これ、試して___いいですか？」</em>',
-    opts: ['みても', 'みるの', 'みた'], answer: 0,
-    why: '「〜てみてもいいですか？」= ~해 봐도 될까요? 「みて」+ 「もいいですか」가 맞습니다.'
-  },
-  {
-    kind: 'write', pts: 45,
-    q: '카페에서 <em>따뜻한 걸로 부탁합니다</em>라고 말해 보세요. (일본어 한 문장)',
-    ph: 'ホットで …',
-    keys: ['ホット', 'お願い'],
-    model: 'ホットでお願いします。',
-    why: '「〜でお願いします」가 가장 자연스러운 주문 표현입니다.'
-  },
-  {
-    kind: 'choice', pts: 35,
-    q: '“주말에는 여기 가기로 했어요”에 맞는 문장은?',
-    opts: ['週末はここに行くことにしました。', '週末はここに行ってみました。', '週末はここに行くつもりですか。'],
-    answer: 0,
-    why: '스스로 정한 결정은 「〜ことにしました」입니다.'
-  }
-];
-
-/* ---------- 레벨별 실력 테스트 (JLPT N5 → N1 : A1 → C1) ---------- */
-var LEVEL_TEST = [
-  {
-    level: 'A1', name: '입문 (N5)', desc: '기초 단어·현재형·자기소개',
-    items: [
-      { kind: 'choice', tag: '기초 문법', level: 'A1',
-        q: '빈칸에 맞는 것은?<br><em>「わたし ___ 日本語の学生です。」</em>',
-        opts: ['は', 'を', 'に'], answer: 0,
-        why: '주제를 나타내는 조사는 「は」입니다. (わたしは ~です)' },
-      { kind: 'write', tag: '자기소개', level: 'A1', minWords: 8,
-        prompt: '일본어로 자기소개를 해 보세요. 이름과 좋아하는 것을 넣어 한두 문장으로.',
-        ph: 'わたしは … です。…が好きです。',
-        keys: ['わたし', 'です', '好き'],
-        model: 'わたしはダミーです。日本の料理が好きです。',
-        why: '「〜は …です」「〜が好きです」가 기본 틀입니다.' }
-    ]
-  },
-  {
-    level: 'A2', name: '초급 (N4)', desc: 'て형·의문문·간단한 요청',
-    items: [
-      { kind: 'choice', tag: 'て형', level: 'A2',
-        q: '빈칸에 맞는 것은?<br><em>「これ、試して ___ いいですか？」</em>',
-        opts: ['みても', 'みるの', 'みた'], answer: 0,
-        why: '「〜てみてもいいですか？」= ~해 봐도 될까요?' },
-      { kind: 'write', tag: '카페 주문', level: 'A2', minWords: 10,
-        prompt: '카페에서 따뜻한 라테를 부탁해 보세요. (한 문장)',
-        ph: 'ラテを …',
-        keys: ['ラテ', 'ホット', 'お願い'],
-        model: 'ホットのラテをお願いします。',
-        why: '「〜を お願いします」가 주문의 기본 틀입니다.' }
-    ]
-  },
-  {
-    level: 'B1', name: '중급 (N3)', desc: '〜ことにしました·〜てもらえますか·이유',
-    items: [
-      { kind: 'choice', tag: '결정', level: 'B1',
-        q: '빈칸에 맞는 것은?<br><em>「毎朝、日本語を聞く ___ しました。」</em>',
-        opts: ['ことに', 'ために', 'ように'], answer: 0,
-        why: '스스로 정한 일은 「〜ことにしました」입니다. 「〜ようにしました」는 노력을 나타냅니다.' },
-      { kind: 'write', tag: '정중한 요청', level: 'B1', minWords: 12,
-        prompt: '가게에서 이 물건을 포장해 달라고 정중하게 부탁해 보세요.',
-        ph: 'これ、包んで …',
-        keys: ['包んで', 'もらえますか'],
-        model: 'これ、包んでもらえますか？',
-        why: '「〜てもらえますか？」는 부드러운 부탁, 「〜ていただけますか？」는 더 공손합니다.' }
-    ]
-  },
-  {
-    level: 'B2', name: '중상급 (N2)', desc: '조건·이유·양보 연결',
-    items: [
-      { kind: 'choice', tag: '조건', level: 'B2',
-        q: '빈칸에 맞는 것은?<br><em>「雨が降った ___、タクシーで行きます。」</em>',
-        opts: ['ら', 'ので', 'のに'], answer: 0,
-        why: '가정·조건은 「〜たら」. 「〜ので」는 이유, 「〜のに」는 반대·양보입니다.' },
-      { kind: 'write', tag: '이유·양보', level: 'B2', minWords: 16,
-        prompt: '이 가게를 고른 이유와 한 가지 아쉬운 점을 「〜ので」「〜けど」를 써서 말해 보세요.',
-        ph: 'この店は …ので、…けど、…',
-        keys: ['ので', 'けど'],
-        model: 'この店は駅に近いので便利ですが、少し高いです。',
-        why: '「〜ので」로 이유, 「〜けど/〜が」로 양보를 붙이면 자연스럽습니다.' }
-    ]
-  },
-  {
-    level: 'C1', name: '실전 (N1)', desc: '축약·구어 연결·설득',
-    items: [
-      { kind: 'choice', tag: '구어 축약', level: 'C1',
-        q: '“시간이 없어서 못 했다”의 구어 표현은?<br><em>「時間がなくて、___。」</em>',
-        opts: ['できちゃった', 'できなかった', 'できない'], answer: 1,
-        why: '부정 「できなかった」가 맞습니다. 「できちゃった」는 「〜てしまった」의 축약으로 (해 버렸다)라는 뜻입니다.' },
-      { kind: 'write', tag: '구어 연결', level: 'C1', minWords: 18,
-        prompt: '친구에게 오늘 있었던 일을 「〜て」「〜ちゃった」「〜って」를 써서 두 문장 이내로 이야기해 보세요.',
-        ph: '今日、…て、…ちゃった。友達が…って言ってた。',
-        keys: ['て', 'ちゃ', 'って'],
-        model: '今日、駅まで走って、電車に乗り遅れちゃった。友達が先に行っててって言ってた。',
-        why: '구어에서는 「〜てしまう→ちゃう」, 「〜と→って」가 자주 줄어듭니다.' }
-    ]
-  }
-];
+/* ---------- 🧪 데일리 레벨 테스트 — 10문제 · 약 5~7분 (JLPT N4–N3) ----------
+   - kind: 'choice'(4지선다) | 'listen'(듣고 고르기) | 'write'(말하기·영작)
+   - area: 'grammar' | 'vocabulary' | 'fluency' | 'context' → 4축 진단에 반영
+   - 문항당 10점 (choice/listen: 정답 10점 · 오답 0점 / write: 채점 점수 × 0.1 반올림) → 총점 100점
+   - q·ja·opts·model·why 는 화면에서 furiHtml() 로 후리가나를 붙여 그리고,
+     keys·audio·ja 원문은 채점·TTS 용으로 그대로 둔다. */
+var LEVEL_TEST = {
+  title: '데일리 레벨 테스트',
+  minutes: '약 5~7분',
+  total: 10,
+  perPoint: 10,
+  passScore: 60,
+  levels: [
+    { min: 90, level: 'C1', name: '실전 (N1)', desc: '축약·구어 연결·설득 표현까지' },
+    { min: 78, level: 'B2', name: '중상급 (N2)', desc: '이유·조건·양보를 붙인 긴 문장' },
+    { min: 60, level: 'B1', name: '중급 (N3)', desc: '여행·일상 상황 해내기' },
+    { min: 40, level: 'A2', name: '초급 (N4)', desc: '기본 요청·주문 표현' },
+    { min: 0, level: 'A1', name: '입문 (N5)', desc: '기초 표현부터 차근차근' }
+  ],
+  questions: [
+    { kind: 'choice', area: 'vocabulary', tag: '어휘', level: 'N4',
+      q: '가게에서 「試着してもいいですか？」라고 물을 때, 「試着」의 뜻은?',
+      ja: '試着してもいいですか？',
+      opts: ['입어 봐요 (입어 봄)', '써 봐요 (써 봄)', '포장해요 (포장함)'], answer: 0,
+      why: '「試着(しちゃく)」는 옷을 입어 보는 것. 「試着してもいいですか？」 = “입어 봐도 될까요?”' },
+    { kind: 'choice', area: 'grammar', tag: '문법', level: 'N4',
+      q: '빈칸에 들어갈 말로 맞는 것은?',
+      ja: 'これ、試して ___ いいですか？',
+      opts: ['みても', 'みるの', 'みた'], answer: 0,
+      why: '「〜てみてもいいですか？」= ~해 봐도 될까요? 동사 て형 + 「みてもいいですか」 틀입니다.' },
+    { kind: 'choice', area: 'grammar', tag: '정중한 요청', level: 'N4',
+      q: '가게에서 포장을 부탁할 때, 빈칸에 들어갈 말로 맞는 것은?',
+      ja: 'これ、包んで ___ か？',
+      opts: ['もらえます', 'くれる', 'あげます'], answer: 0,
+      why: '「〜てもらえますか？」= ~해 주실 수 있나요? 부드러운 부탁의 기본 표현입니다.' },
+    { kind: 'choice', area: 'grammar', tag: '결정', level: 'N4',
+      q: '빈칸에 맞는 것은?',
+      ja: '週末は家でゆっくりする ___ しました。',
+      opts: ['ことに', 'ために', 'ように'], answer: 0,
+      why: '스스로 정한 결정은 「〜ことにしました」. 「〜ために」는 목적, 「〜ようにしました」는 노력을 나타냅니다.' },
+    { kind: 'choice', area: 'fluency', tag: '구어 축약', level: 'N4',
+      q: '「今、駅で友達を待ってる。」の「待ってる」は、もとの形はどれ?',
+      ja: '今、駅で友達を待ってる。',
+      opts: ['待っている', '待っておく', '待ってしまう'], answer: 0,
+      why: '회화에서 「〜ている」는 「〜てる」로 줄어듭니다. 「待ってる」= 「待っている」.' },
+    { kind: 'choice', area: 'context', tag: '정중 표현', level: 'N3',
+      q: '「これをください」より、もっとていねいな言い方は?',
+      ja: 'これを ___ か？',
+      opts: ['いただけます', 'もらえる', 'くれる'], answer: 0,
+      why: '「〜ていただけますか？」는 「〜てもらえますか？」보다 더 공손한 부탁 표현입니다.' },
+    { kind: 'choice', area: 'vocabulary', tag: '어휘', level: 'N4',
+      q: '식당에서 「おすすめはなんですか？」라고 물을 때, 「おすすめ」의 뜻은?',
+      ja: 'おすすめはなんですか？',
+      opts: ['추천', '예약', '계산'], answer: 0,
+      why: '「おすすめ」= 추천. 식당·카페에서 「おすすめはなんですか？」로 가장 많이 묻습니다.' },
+    { kind: 'listen', area: 'fluency', tag: '듣기', level: 'N4',
+      q: '🔊 버튼을 누르고 문장을 잘 들은 다음, 뜻으로 맞는 것을 고르세요.',
+      audio: 'ホットでお願いします。',
+      opts: ['따뜻한 걸로 부탁합니다.', '차가운 걸로 부탁합니다.', '카드로 계산할게요.'], answer: 0,
+      why: '「ホット」= 따뜻한 것, 「〜でお願いします」= ~로 부탁합니다. 귀로 「ホット」의 ‘っ’를 꼭 잡으세요.' },
+    { kind: 'choice', area: 'context', tag: '독해', level: 'N3',
+      q: '대화 속 B의 말은 무슨 뜻일까요?',
+      ja: 'A：週末、どこか行きましたか？\nB：いいえ、家でゆっくりすることにしました。',
+      opts: ['집에서 푹 쉬기로 했다', '주말에 어디론가 떠났다', '주말에도 일하기로 했다'], answer: 0,
+      why: '「いいえ」라고 답했으니 어디에도 가지 않았고, 「〜ことにしました」로 집에서 쉬기로 정한 것입니다.' },
+    { kind: 'write', area: 'grammar', tag: '말하기·영작', level: 'N4',
+      q: '“매일 아침 일본어를 듣기로 했어요”를 「〜ことにしました」를 써서 일본어 한 문장으로 써 보세요.',
+      ph: '毎朝、日本語を …',
+      keys: ['毎朝', '日本語', '聞く', 'ことに'],
+      model: '毎朝、日本語を聞くことにしました。',
+      minWords: 12,
+      why: '「동사 사전형 + ことにしました」. 「毎朝(まいあさ)」「日本語(にほんご)」「聞く(きく)」을 넣어 씁니다.' }
+  ]
+};
 
 var FOCUS_OPTIONS = [
   { id: 'daily', emoji: '☕', label: '일상 회화', tag: 'daily', boost: 1.6 },
@@ -448,7 +419,7 @@ var TALK_GROUPS = [
     ids: ['principal', 'scenario'],
     spots: [[14.2, 9.6], [17.4, 10.8]],
     lines: [
-      ['principal', '송중기 매니저, 오늘 부스는 카페·쇼핑·식당/약속 세 곳으로 갑시다. 다미 대표님은 듣기와 말하기를 늘리고 싶어 하세요.'],
+      ['principal', '이투니 매니저, 오늘 부스는 카페·쇼핑·식당/약속 세 곳으로 갑시다. 다미 대표님은 듣기와 말하기를 늘리고 싶어 하세요.'],
       ['scenario', '네 원장님. 카페 대본에 “これ、試してみてもいいですか？”와 “ホットでお願いします。”를 첫 줄로 넣었습니다.'],
       ['principal', '좋아요. 쇼핑에서는 “これ、包んでもらえますか？”, 식당·약속에서는 “週末はここに行くことにしました。”로 이어 가죠.'],
       ['scenario', '축약(てる·ちゃう·んないと)도 대본에 자연스럽게 섞어 뒀습니다.'],
@@ -460,7 +431,7 @@ var TALK_GROUPS = [
     ids: ['tutor', 'phone'],
     spots: [[27.3, 21.5], [30.4, 21.5]],
     lines: [
-      ['phone', '박보검 코치님, 오늘 저녁 9시 통화는 “〜てみてもいいですか？”부터 시작할게요.'],
+      ['phone', '허남준 코치님, 오늘 저녁 9시 통화는 “〜てみてもいいですか？”부터 시작할게요.'],
       ['tutor', '좋아요. 먼저 천천히, 그다음 1.0x 속도로 두 번 들려주세요. 「てみて」가 한 덩어리로 들리는지 보려고요.'],
       ['phone', '받아쓰기를 못 하면 한국어로 풀어 주고, 다시 천천히 한 번 더 말할게요.'],
       ['tutor', '쉐도잉 채점은 구두점을 빼고 정확하게 — 90% 이상이면 “원어민처럼 들려요”로 해요.'],
@@ -472,7 +443,7 @@ var TALK_GROUPS = [
     ids: ['analyst', 'concierge'],
     spots: [[3.2, 23.6], [6.4, 23.6]],
     lines: [
-      ['analyst', '현빈 튜터님, 다미 대표님은 문법·독해는 1년 배운 N4~N3인데 리스닝과 말하기가 약해요.'],
+      ['analyst', '변우석 튜터님, 다미 대표님은 문법·독해는 1년 배운 N4~N3인데 리스닝과 말하기가 약해요.'],
       ['concierge', '그래서 오늘은 읽기보다 듣고 따라 말하기 중심으로 3단계를 짰어요. ① 레벨 체크 ② 추천 부스 ③ 영상 쉐도잉.'],
       ['analyst', '좋습니다. 축약 표현(てる·ちゃう·じゃない·んないと)을 따로 추적해 두면 귀가 빨리 열려요.'],
       ['concierge', '네, 오늘 패턴 두 개만 확실히 가져가게 안내할게요.']
@@ -503,7 +474,7 @@ var TALK_GROUPS = [
     ids: ['principal', 'concierge'],
     spots: [[27.3, 5.9], [30.5, 5.9]],
     lines: [
-      ['principal', '현빈 튜터, 이번 주 상담 안건은 다미 대표님의 듣기·말하기 진도입니다.'],
+      ['principal', '변우석 튜터, 이번 주 상담 안건은 다미 대표님의 듣기·말하기 진도입니다.'],
       ['concierge', '네. 쉐도잉 시어터 참여 시간과 통화 받아쓰기 정확도를 함께 보여 드릴게요.']
     ]
   },
@@ -542,7 +513,7 @@ var VIP_STROLL = [
   { place: '🌳 아트리움', spot: [13.6, 9.6], say: '오늘 부스는 뭐부터 들어가 볼까?' },
   { place: '☕ 스페셜티 커피바', spot: [29.4, 21.9], say: '커피 한 잔 마시고 시작하자.' },
   { place: '🎙️ 부스 1 앞', spot: [12.8, 18.75], say: '카페는 “これ、試してみてもいいですか？”로. 짧게, 또렷하게.' },
-  { place: '🤝 VIP 접견실', spot: [31.4, 5.4], say: '현빈 튜터님께 오늘 순서 물어볼까.' },
+  { place: '🤝 VIP 접견실', spot: [31.4, 5.4], say: '변우석 튜터님께 오늘 순서 물어볼까.' },
   { place: '🌳 아트리움 북측', spot: [17.0, 9.2], say: '잠깐 서서 표현 하나만 외워 보자.' },
   { place: '🎙️ 부스 2 앞', spot: [18.1, 18.75], say: '여기서 “これ、包んでもらえますか？” 한 번만 더.' },
   { place: '👑 VIP 원장실', spot: [7.4, 4.6], say: '원장님 말대로 반복이 답이지.' },
@@ -554,10 +525,10 @@ var VIP_STROLL = [
 /* ---------- 다미 대표님 자율 합류 대화 (전담 직원 6인) ---------- */
 var VIP_SOCIAL = [
   {
-    id: 'bogum-coffee', place: '☕ 스페셜티 커피바', coffee: true, partner: 'tutor',
+    id: 'tutor-coffee', place: '☕ 스페셜티 커피바', coffee: true, partner: 'tutor',
     vipSpot: [29.2, 23.4], staffSpot: [29.2, 21.7],
     lines: [
-      ['vip', '박보검 코치님, 커피 한 잔 하고 오늘 부스 가요!'],
+      ['vip', '허남준 코치님, 커피 한 잔 하고 오늘 부스 가요!'],
       ['tutor', '좋아요! 오늘은 “〜てみてもいいですか？”부터 시작해요.'],
       ['vip', '네. 카페에서 “これ、試してみてもいいですか？”로 바로 말해 볼게요.'],
       ['tutor', '그거예요. 「てみて」를 한 덩어리로, 끝은 살짝 올려서요.'],
@@ -566,10 +537,10 @@ var VIP_SOCIAL = [
     ]
   },
   {
-    id: 'hyunbin-atrium', place: '🌳 바이오필릭 아트리움', coffee: false, partner: 'concierge',
+    id: 'concierge-atrium', place: '🌳 바이오필릭 아트리움', coffee: false, partner: 'concierge',
     vipSpot: [14.6, 10.0], staffSpot: [16.2, 10.0],
     lines: [
-      ['vip', '현빈 튜터님, 오늘 추천 부스 뭐예요?'],
+      ['vip', '변우석 튜터님, 오늘 추천 부스 뭐예요?'],
       ['concierge', '오늘은 ① 레벨 체크 다음에 부스 1번 카페예요. 듣기·말하기를 늘리고 싶으시다고 해서 쉐도잉 중심으로 골랐어요.'],
       ['vip', '카페에서 주문하고, 쇼핑에서 포장 부탁하고, 식당에서 약속 정하는 거죠?'],
       ['concierge', '네, 그리고 영상 시어터에서 실제 인터뷰 영상으로 귀를 뚫어요.'],
@@ -578,7 +549,7 @@ var VIP_SOCIAL = [
     ]
   },
   {
-    id: 'insung-atrium', place: '🌳 바이오필릭 아트리움', coffee: false, partner: 'principal',
+    id: 'principal-atrium', place: '🌳 바이오필릭 아트리움', coffee: false, partner: 'principal',
     vipSpot: [19.2, 9.4], staffSpot: [17.6, 10.2],
     lines: [
       ['vip', '조인성 원장님, 오늘 로드맵에서 N3 이야기 해 주세요.'],
@@ -590,10 +561,10 @@ var VIP_SOCIAL = [
     ]
   },
   {
-    id: 'joongki-atrium', place: '🌳 바이오필릭 아트리움', coffee: false, partner: 'scenario',
+    id: 'scenario-atrium', place: '🌳 바이오필릭 아트리움', coffee: false, partner: 'scenario',
     vipSpot: [12.6, 10.6], staffSpot: [13.4, 12.0],
     lines: [
-      ['vip', '송중기 매니저님, 카페 대본 잘 봤어요.'],
+      ['vip', '이투니 매니저님, 카페 대본 잘 봤어요.'],
       ['scenario', '감사해요! “これ、試してみてもいいですか？”를 첫 줄로 넣었어요.'],
       ['vip', '실제 카운터에서 쓸 것 같아요 ㅎㅎ'],
       ['scenario', '쇼핑·식당/약속까지 같은 난이도로 맞춰 뒀습니다.'],
@@ -602,7 +573,7 @@ var VIP_SOCIAL = [
     ]
   },
   {
-    id: 'haein-coffee', place: '☕ 스페셜티 커피바', coffee: true, partner: 'analyst',
+    id: 'analyst-coffee', place: '☕ 스페셜티 커피바', coffee: true, partner: 'analyst',
     vipSpot: [30.4, 22.8], staffSpot: [30.4, 21.2],
     lines: [
       ['vip', '정해인 코치님, 요즘 제 리스닝 점수 어때요?'],
@@ -614,7 +585,7 @@ var VIP_SOCIAL = [
     ]
   },
   {
-    id: 'gongyoo-coffee', place: '☕ 일본어 프리토킹 라운지', coffee: true, partner: 'phone',
+    id: 'phone-coffee', place: '☕ 일본어 프리토킹 라운지', coffee: true, partner: 'phone',
     vipSpot: [28.4, 23.4], staffSpot: [28.4, 21.8],
     lines: [
       ['vip', '공유 코치님, 오늘 저녁 통화 준비됐죠?'],
@@ -627,9 +598,9 @@ var VIP_SOCIAL = [
   }
 ];
 
-/* ---------- 현빈 튜터의 '오늘의 학습 순서' 3단계 ---------- */
+/* ---------- 변우석 튜터의 '오늘의 학습 순서' 3단계 ---------- */
 var GUIDE_STEPS = [
-  { id: 'test', n: 1, emoji: '📊', title: '오늘의 레벨 체크', short: '레벨 체크', sub: '일일 레벨 테스트 · 3문제 약 3분' },
+  { id: 'test', n: 1, emoji: '📊', title: '오늘의 레벨 체크', short: '레벨 체크', sub: '일일 레벨 테스트 · 10문제 약 5~7분' },
   { id: 'booth', n: 2, emoji: '🎙️', title: '오늘의 추천 부스 1곳', short: '추천 부스', sub: '일본어 롤플레잉 1회 · 오늘은 카페 부스' },
   { id: 'extend', n: 3, emoji: '🎬', title: '실전 확장', short: '실전 확장', sub: '영상 쉐도잉 시어터 또는 저녁 리스닝 통화' }
 ];

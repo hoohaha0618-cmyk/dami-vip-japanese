@@ -38,7 +38,7 @@ var TVS = (function () {
       sessions: 41, msgCount: 268, xp: 1840,
       lastBoothDay: null,
       completedTestDate: null,
-      /* 오늘의 학습 순서(현빈 가이드) 3단계 완료 기록 — 날짜만 저장 */
+      /* 오늘의 학습 순서(변우석 가이드) 3단계 완료 기록 — 날짜만 저장 */
       practice: { word: null, call: null, free: null, phone: null },
       curriculum: { version: 'v1.0', applied: [], updatedAt: '2026-11-26' },
       pendingProposal: null,
@@ -742,7 +742,7 @@ var TVS = (function () {
     var t = dstr(today()), p = S.practice || {};
     return { word: p.word === t, call: p.call === t, free: p.free === t, phone: p.phone === t };
   }
-  /* 현빈 가이드 3단계 — 실제 완료 상태(localStorage)에서 계산 */
+  /* 변우석 가이드 3단계 — 실제 완료 상태(localStorage)에서 계산 */
   function guideSteps() {
     var p = practiceToday();
     var done = { test: S.completedTestDate === dstr(today()), booth: p.word || p.call, extend: p.free || p.phone };
@@ -911,14 +911,14 @@ var TVS = (function () {
     p = p || S.placement;
     if (!p) return '';
     var L = [];
-    L.push('🧪 DAMI VIP JAPANESE — 레벨별 실력 테스트 결과');
-    L.push('다미 대표님 · ' + p.at + ' · 판정 ' + p.level + ' (' + p.score + '점)');
+    L.push('🧪 DAMI VIP JAPANESE — 데일리 레벨 테스트 결과 (10문제)');
+    L.push('다미 대표님 · ' + p.at + ' · 판정 ' + p.level + ' (' + p.score + '점 / 100)');
     L.push('');
     L.push('[영역별 점수] 문법 ' + p.areas.grammar + ' · 어휘 ' + p.areas.vocabulary + ' · 유창성 ' + p.areas.fluency + ' · 맥락 ' + p.areas.context);
     L.push('');
-    L.push('[단계별 결과]');
-    (p.stages || []).forEach(function (s) {
-      L.push('· ' + s.level + ' — ' + s.score + '점 · ' + (s.passed ? '통과' : '미달'));
+    L.push('[10문제 결과]');
+    (p.stages || []).forEach(function (s, i) {
+      L.push('· Q' + (s.n || (i + 1)) + ' ' + (s.tag || s.level || '') + ' — ' + s.score + '점 · ' + (s.passed ? '정답' : '오답'));
     });
     L.push('');
     L.push('[취약 포인트] ' + ((p.weak && p.weak.length) ? p.weak.join(' · ') : '없음'));

@@ -159,6 +159,7 @@ def run(mobile=False, seconds=700):
     ctx.eval("__viewport = { w: %d, h: %d, mobile: %s };"
              % (390 if mobile else 1052, 844 if mobile else 834, 'true' if mobile else 'false'))
     ctx.eval("var PORTRAITS = { d_principal:'', s_scenario:'', t_speaking:'', a_data:'', p_phone:'', c_concierge:'', vip:'' };")
+    ctx.eval((SRC / 'furi.js').read_text(encoding='utf-8'))
     ctx.eval((SRC / 'data.js').read_text(encoding='utf-8'))
     ctx.eval((SRC / 'state.js').read_text(encoding='utf-8'))
     ctx.eval((SRC / 'office.js').read_text(encoding='utf-8'))
