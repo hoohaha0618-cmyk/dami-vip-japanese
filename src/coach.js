@@ -182,24 +182,14 @@ var TCOACH = (function () {
   function cap(s) {
     s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
     if (!s) return s;
+    if (/[\u3040-\u30ff\u4e00-\u9fff]/.test(s)) {
+      if (!/[。！？!?]$/.test(s)) s += '。';
+      return s;
+    }
     s = s.charAt(0).toUpperCase() + s.slice(1);
     if (!/[.!?]$/.test(s)) s += '.';
     return s;
   }
-  /* 초보 문장을 원어민이 쓰는 결로 다듬는 규칙 (채점 교정 위에 한 겹 더) */
-  var WANT_VERBS = 'check|go|book|eat|see|buy|ask|stay|try|order|pay|take|get|make|meet|visit|rent|move|drink|sleep|walk|call|use|have|know|change|cancel|leave|come|sit|start|finish|talk|speak|find';
-  var POLISH = [
-    [new RegExp('\\bi want\\s+((?:' + WANT_VERBS + ')\\b)', 'gi'), 'I’d like to $1'],
-    [/\bi want to\b/gi, 'I’d like to'],
-    [/\bgive me\b/gi, 'Could I get'],
-    [/\bcan you\b/gi, 'Could you'],
-    [/\bvery good\b/gi, 'really nice'],
-    [/\bvery delicious\b/gi, 'delicious'],
-    [/\bi am agree\b/gi, 'I agree'],
-    [/\bhow much is it cost\b/gi, 'how much does it cost'],
-    [/\bi will go to\b/gi, 'I’m going to'],
-    [/\ba lot of\b/gi, 'plenty of']
-  ];
   /* 일본어는 일본어식 다듬기 규칙을 쓰지 않고, 앞뒤 공백과 문장 끝만 정리한다. */
   function polish(text) {
     var s = String(text == null ? '' : text).trim();

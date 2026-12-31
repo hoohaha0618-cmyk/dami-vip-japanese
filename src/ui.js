@@ -88,7 +88,7 @@
           if (micBtnEl === btn) { micBtnEl = null; micHandle = null; }
         }
         if (s === 'silent') toast('아무 소리도 들리지 않았어요. 🎤를 다시 눌러 주세요', '🎤');
-        if (s === 'error' && d === 'not-allowed') toast('마이크 권한이 꺼져 있습니다. 주소창의 마이크 아이콘에서 허용해 주세요', '🎤');
+        if (s === 'error' && d === 'not-allowed') toast('마이크 권한이 꺼져 있습니다. Safari 주소창 왼쪽 ≡(또는 설정→Safari→마이크)에서 허용해 주세요', '🎤');
       },
       onerror: function (err) {
         if (err && err !== 'no-speech' && err !== 'aborted' && err !== 'not-allowed') toast('음성 인식을 시작하지 못했어요. 잠시 후 다시 눌러 주세요', '🎤');
@@ -458,6 +458,14 @@
      BOOTH
      ============================================================ */
   var currentBoothId = 'booth1';
+  /* CORE PATTERN 카드 / ＋ 써 보기 → 워딩 롤플레잉 입력창에 일본어 원문(후리가나 없는 plain text)을 넣고 포커스 */
+  function usePattern(card, scId, boothId) {
+    var ja = card ? card.getAttribute('data-pat') : '';
+    if (!ja) return;
+    try { card.classList.add('tap'); } catch (e) { }
+    sfx('ok');
+    setTimeout(function () { startChat('word', scId, boothId, { prefill: ja }); }, 140);
+  }
   function openBooth(id) {
     currentBoothId = id;
     var b = null, idx = 0;
@@ -472,10 +480,10 @@
         '<div class="placeHero"><div class="em">' + sc.emoji + '</div><div class="tx">' +
         '<div class="k">TODAY’S SCENARIO</div><div class="a">' + sc.ko + ' <em>' + furiHtml(sc.ja) + '</em></div>' +
         '<div class="b">' + sc.blurb + '</div></div></div>' +
-        '<div class="miniH">🎯 핵심 패턴 2개<span class="sp"></span><span class="x">눌러서 입력창에 넣기</span></div>' +
+        '<div class="miniH">🎯 핵심 패턴 ' + sc.patterns.length + '개<span class="sp"></span><span class="x">눌러서 입력창에 넣기</span></div>' +
         '<div class="patWrap">' + sc.patterns.map(function (p) {
-          return '<div class="pat"><div class="n">CORE PATTERN</div><div class="en">' + furiHtml(p.ja) + '</div>' +
-            '<div class="ko">' + esc(p.ko) + '</div><div class="say" data-say="' + esc(p.ja) + '">＋ 써 보기</div></div>';
+          return '<div class="pat" role="button" tabindex="0" data-pat="' + esc(p.ja) + '"><div class="n">CORE PATTERN</div><div class="en">' + furiHtml(p.ja) + '</div>' +
+            '<div class="ko">' + esc(p.ko) + '</div><button type="button" class="say" data-say="' + esc(p.ja) + '">＋ 써 보기</button></div>';
         }).join('') + '</div>' +
         '<div class="miniH">💬 주요 질문 / 답변 예시<span class="sp"></span><span class="x">실제 대화 흐름</span></div>' +
         '<div class="qa">' + sc.qa.map(function (q) {
@@ -494,6 +502,14 @@
         '<span style="font-size:10px;color:var(--muted)">' + (idx + 1) + ' / 3 · ' + TVS.dateLabel() + '</span>' +
         '<span style="flex:1"></span><button class="btn ghost sm" data-day="1">📅 내일</button></div>',
       after: function () {
+        shBody.querySelectorAll('.pat[data-pat]').forEach(function (card) {
+          var tap = function (e) {
+            if (e) { try { e.preventDefault(); e.stopPropagation(); } catch (x) { } }
+            usePattern(card, sc.id, id);
+          };
+          card.onclick = tap;
+          card.onkeydown = function (e) { if (e && (e.key === 'Enter' || e.key === ' ')) tap(e); };
+        });
         shBody.querySelectorAll('[data-mode]').forEach(function (el) {
           el.onclick = function () {
             var m = el.getAttribute('data-mode');
@@ -637,17 +653,23 @@
 
     var first;
     if (mode === 'free') {
-      var q = sess.pool.length ? sess.pool.shift() : 'What would you like to talk about today?';
-      first = { ai: 'Hi! It’s just us — no script today. ' + q, ko: '자유롭게 이야기해요. 편하게 답해 보세요.' };
+      var q = sess.pool.length ? sess.pool.shift() : '今日は何の話をしましょうか？';
+      first = { ai: '今日はフリートークの時間です。台本なしで気軽に話しましょう。' + q, ko: '자유롭게 이야기해요. 편하게 답해 보세요.' };
     } else {
       first = sess.path[0];
     }
     addAi(first.ai, first.ko, 'open');
     renderChips();
+    if (opts.prefill) {
+      try { input.value = opts.prefill; } catch (e) { }
+      try { input.focus(); } catch (e) { }
+      try { input.classList.add('prefillFlash'); setTimeout(function () { input.classList.remove('prefillFlash'); }, 1500); } catch (e) { }
+      toast('✍️ 패턴을 입력창에 넣었어요 · ➤를 누르면 전송', '✍️');
+    }
     function renderChips() {
       var c = $('chips'); if (!c) return;
       var list = mode === 'free'
-        ? ['Well, I usually...', 'That’s a good question.', 'In my case, ...']
+        ? ['そうですね、ふだんは…', 'いい質問ですね。', '私の場合は…']
         : [sc.patterns[0].ja, sc.patterns[1] ? sc.patterns[1].ja : sc.patterns[0].ja, 'すみません、もう一度お願いします。'];
       c.innerHTML = list.map(function (t) { return '<button class="sug" data-sug="' + esc(t) + '">' + furiHtml(t.length > 46 ? t.slice(0, 44) + '…' : t) + '</button>'; }).join('');
       c.querySelectorAll('[data-sug]').forEach(function (b) {
@@ -777,7 +799,7 @@
      CALL / VOICE — 롤플레잉 전화 · 프리토킹 전화
      버튼은 처음부터 모두 살아 있습니다. (음성 미지원 → 텍스트로 계속)
      ============================================================ */
-  var callTimer = null, callRateKey = 'dvj_rate_v1';
+  var callTimer = null, callRateKey = 'dvj_rate_v2';
   function isIOS() {
     try {
       return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -823,7 +845,7 @@
         '<button class="cbtn" id="callText" title="키보드로 답하기">⌨️</button>' +
         '<button class="cbtn red" id="callEnd" title="통화 종료">✕</button></div>' +
         '<div class="rateRow" id="rateRow"><span class="rl">속도</span>' +
-        '<button class="rb" data-rate="0.72">느리게</button><button class="rb" data-rate="0.92">보통</button><button class="rb" data-rate="1.06">빠르게</button></div>' +
+        '<button class="rb" data-rate="0.65">느리게</button><button class="rb" data-rate="0.80">보통</button><button class="rb" data-rate="1.00">빠르게</button></div>' +
         '<div class="callLog" id="callLog"></div>' +
         '</div>' +
         armoryHtml(sc) +
@@ -964,8 +986,8 @@
       setTtsPill(TVOICE.ttsOk() ? 'ready' : 'mute');
       var first;
       if (isFree) {
-        var q = sess.pool.length ? sess.pool.shift() : 'What would you like to talk about today?';
-        first = { ai: 'Hi! It’s just you and me today — no script. ' + q, ko: '자유 대화입니다. 편하게 답해 보세요.' };
+        var q = sess.pool.length ? sess.pool.shift() : '今日は何の話をしましょうか？';
+        first = { ai: '今日は二人だけのフリートークです。台本なしで気軽に話しましょう。' + q, ko: '자유 대화입니다. 편하게 답해 보세요.' };
       } else {
         first = sess.path[0];
       }
@@ -1045,7 +1067,7 @@
           if (err === 'not-allowed') {
             call.denied = true;
             setMicPill('denied');
-            $('callLine').innerHTML = '마이크 권한이 꺼져 있습니다. 주소창의 마이크 아이콘에서 허용해 주세요.' +
+            $('callLine').innerHTML = '마이크 권한이 꺼져 있습니다. Safari 주소창 왼쪽 ≡(또는 설정→Safari→마이크)에서 허용해 주세요.' +
               '<span class="k">허용하면 다시 🎙️로 말할 수 있고, 지금은 아래에 입력해도 통화가 이어집니다</span>';
             var t = $('callType'); if (t) try { t.focus(); } catch (e) { }
           } else if (err === 'no-speech') {
@@ -1363,7 +1385,7 @@
       },
       onerror: function (err) {
         btn.__mic = null;
-        if (out) out.innerHTML = err === 'not-allowed' ? '마이크 권한을 허용해 주세요' : '다시 한 번 눌러 주세요';
+        if (out) out.innerHTML = err === 'not-allowed' ? '마이크 권한을 허용해 주세요 (≡ → 웹 사이트 설정 → 마이크)' : '다시 한 번 눌러 주세요';
       }
     });
     sfx('ok');
@@ -1402,14 +1424,29 @@
      ============================================================ */
   var asmState = null;
   var WORD_HINT = {
-    could: '부탁은 Could로 시작해요.', would: '공손한 요청은 Would로 시작해요.',
-    do: '있냐고 물을 때는 Do you have ~?로 시작해요.', is: 'Is there ~? 처럼 be동사로 시작하기도 해요.',
-    what: '의문사 What이 먼저 옵니다.', how: '의문사 How가 먼저 옵니다.', where: '의문사 Where가 먼저 옵니다.',
-    i: '주어 I가 먼저 옵니다.', im: '주어와 be동사가 먼저 옵니다.', we: '주어 We가 먼저 옵니다.'
+    'は': '주제를 나타내는 「は」가 앞쪽에 와요.',
+    'が': '주어 뒤에 「が」를 붙여요.',
+    'を': '목적어 뒤에 「を」를 붙여요.',
+    'に': '장소·시점·대상에는 「に」를 써요.',
+    'で': '수단·장소·재료에는 「で」를 써요.',
+    'の': '명사를 이어 줄 때는 「の」를 써요.',
+    'も': '「も」는 앞말 뒤에 붙여요.',
+    'と': '「と」는 앞말 뒤에 붙여요.',
+    'から': '시작점에는 「から」를 붙여요.',
+    'まで': '끝점에는 「まで」를 붙여요.',
+    'お願い': '부탁할 때는 「お願いします」가 뒤에 와요.',
+    'お願いします': '부탁의 말은 문장 끝에 「お願いします」로 끝나요.',
+    'します': '「します」는 문장 끝에 와요.',
+    'しました': '「しました」는 문장 끝에 와요.',
+    'みても': '「みても」 다음에는 「いいですか」가 와요.',
+    'いいですか': '「いいですか」는 문장 끝에 와요.',
+    'もらえますか': '부탁은 문장 끝에 「もらえますか」로 끝나요.',
+    'ですか': '질문은 문장 끝에 「ですか」를 붙여요.'
   };
   function wordHint(exp) {
-    var k = String(exp || '').toLowerCase().replace(/[^a-z’']/g, '');
-    return WORD_HINT[k] || (exp ? '이번엔 ‘' + exp + '’ 차례에 가까워요.' : '앞에서 말한 단어 다음에 자연스럽게 이어지는 단어를 골라 보세요.');
+    var t = String(exp || '').trim();
+    if (!t) return '앞에서 말한 단어 다음에 자연스럽게 이어지는 단어를 골라 보세요.';
+    return WORD_HINT[t] || ('이번엔 ‘' + esc(t) + '’ 차례에 가까워요.');
   }
   function openAssemble(scId, boothId) {
     var sc = (scId && TVS.scenarioById(scId)) || TVS.getBooths()[0].scenario;

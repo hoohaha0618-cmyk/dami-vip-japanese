@@ -8,7 +8,8 @@ var TVOICE = (function () {
   var SR = null;
   try { SR = window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { SR = null; }
 
-  var voices = [], rate = 0.92, unlocked = false, currentUtt = null;
+  /* 초중급(N4) 리스너용: 느리고 또렷한 말속도(0.80) + 밝고 생기 있는 높은 톤(1.18) */
+  var voices = [], rate = 0.80, pitch = 1.18, unlocked = false, currentUtt = null;
 
   function ttsOk() {
     try { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'); }
@@ -33,16 +34,23 @@ var TVOICE = (function () {
     setTimeout(loadVoices, 1200);
   }
 
-  var PREFER = ['Kyoko', 'Google 日本語', 'Microsoft Nanami', 'Microsoft Haruka', 'Microsoft Ayumi', 'Microsoft Daichi', 'Microsoft Keita', 'O-ren', 'Hattori', 'Otoya'];
+  /* 밝고 또렷한 여성/고음 계열 ja-JP 음성 우선 (어둡고 낮은 남성 음성은 뒤로) */
+  var PREFER = ['Kyoko', 'Google 日本語', 'Microsoft Nanami', 'Microsoft Haruka', 'Microsoft Ayumi', 'O-ren', 'Microsoft Daichi', 'Microsoft Keita', 'Hattori', 'Otoya'];
+  var DEEP_VOICE = /(otoya|daichi|keita|hattori|ichiro|takumi|souta|naoki|male)/i;
   function pickVoice() {
     if (!voices.length) loadVoices();
     if (!voices.length) return null;
     var ja = voices.filter(function (v) { return /^ja([-_](JP))?/i.test(v.lang || ''); });
     if (!ja.length) ja = voices;
     for (var p = 0; p < PREFER.length; p++) {
+      if (DEEP_VOICE.test(PREFER[p])) continue;
       for (var i = 0; i < ja.length; i++) {
         if ((ja[i].name || '').toLowerCase().indexOf(PREFER[p].toLowerCase()) >= 0) return ja[i];
       }
+    }
+    /* 이름 없는 ja-JP 중 낮은 남성 계열이 아닌 음성 먼저 */
+    for (var j0 = 0; j0 < ja.length; j0++) {
+      if (/^ja[-_]JP/i.test(ja[j0].lang || '') && !DEEP_VOICE.test(ja[j0].name || '')) return ja[j0];
     }
     for (var j = 0; j < ja.length; j++) if (/^ja[-_]JP/i.test(ja[j].lang || '')) return ja[j];
     return ja[0];
@@ -59,7 +67,7 @@ var TVOICE = (function () {
     } catch (e) { }
   }
 
-  function setRate(r) { rate = Math.max(0.6, Math.min(1.15, Number(r) || 0.92)); }
+  function setRate(r) { rate = Math.max(0.6, Math.min(1.15, Number(r) || 0.80)); }
   function getRate() { return rate; }
 
   function stop() {
@@ -87,7 +95,7 @@ var TVOICE = (function () {
     try { u = new SpeechSynthesisUtterance(text); } catch (e) { fire('error'); return false; }
     u.lang = o.lang || 'ja-JP';
     u.rate = Math.max(0.6, Math.min(1.15, o.rate || rate));
-    u.pitch = 1; u.volume = 1;
+    u.pitch = (typeof o.pitch === 'number') ? o.pitch : pitch; u.volume = 1;
     var v = pickVoice(); if (v) { try { u.voice = v; } catch (e) { } }
     u.onstart = function () { if (o.onstart) o.onstart(); };
     u.onend = function () { fire('end'); };

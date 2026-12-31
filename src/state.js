@@ -298,17 +298,17 @@ var TVS = (function () {
     var weak0 = (S.weak && S.weak[0]) || '축약 듣기';
     var latestTag = latest ? (TAG_NAMES[latest.tag] || latest.tag) : '여행';
     var ver = bumpVersion(curVersion());
-    var summary = '오늘은 목요일입니다. ' + weak0 + '이 좋아졌고, 이제 “〜てみてもいいですか？”(해 봐도 될까요?)와 “〜ことにしました”(하기로 했어요)이 남았습니다. 지난 테스트(' + latestTag + ') 흐름과 다미 대표님 관심사(일상 회화·듣기)를 함께 반영했습니다.';
+    var summary = '오늘은 목요일입니다. ' + weak0 + '이 좋아졌고, 이제 “〜でお願いします”(~로 부탁합니다)와 “〜ことにしました”(하기로 했어요)이 남았습니다. 지난 테스트(' + latestTag + ') 흐름과 다미 대표님 관심사(일상 회화·듣기)를 함께 반영했습니다.';
     var discussion = [
       ['analyst', '최근 6회 평균 ' + w.avg + '점, 상승폭 ' + (w.delta >= 0 ? '+' : '') + w.delta + '점입니다. ' + weak0 + ' 쪽이 확실히 좋아졌어요.'],
-      ['tutor', '오늘 아침 패턴 두 개 — 〜てみてもいいですか？와 〜ことにしました — 를 오늘 부스에서 바로 확인하죠.'],
+      ['tutor', '오늘 아침 패턴 두 개 — 〜でお願いします와 〜ことにしました — 를 오늘 부스에서 바로 확인하죠.'],
       ['scenario', '카페·쇼핑·식당/약속 케이스를 오늘 부스에 넣었습니다. 듣기·말하기가 약하다고 하셔서 짧고 자주 쓰는 장면으로 골랐어요.'],
       ['concierge', '목요일 아침은 15분이 한계니, 부스 1곳과 전화 1회로 묶어 제가 안내하겠습니다.'],
       ['principal', '두 안으로 정리해 다미 대표님께 올립니다. 선택과 결재는 다미 대표님이 하십니다.']
     ];
     var options = [
       { id: 'A', emoji: '🎤', name: '쉐도잉·듣기 집중 업그레이드', short: '쉐도잉·듣기 집중',
-        desc: '카페·쇼핑·식당/약속 케이스를 부스에 배치하고, 〜てみてもいいですか？·〜ことにしました를 상황 안에서 계속 꺼내 씁니다.',
+        desc: '카페·쇼핑·식당/약속 케이스를 부스에 배치하고, 〜でお願いします·〜ことにしました를 상황 안에서 계속 꺼내 씁니다.',
         weights: { daily: 1.95, food: 1.6, shopping: 1.35 },
         focus: ['☕ 일상 회화', '🍽️ 식당·카페', '🛍️ 쇼핑·여행'],
         effect: '부스 추천이 일상·식당 중심으로 바뀝니다 (가중치 1.95)' },
@@ -361,194 +361,7 @@ var TVS = (function () {
      - 문법·어휘·맥락이 모두 좋은 문장    → 85~95점대
      감점 사유와 교정 문장을 함께 돌려준다.
      ============================================================ */
-  var STOPW = {};
-  ('a an the i you he she it we they me my your his her its our their this that these those and or but so to of in on at for with from ' +
-    'is am are was were be been being do does did have has had will would can could should may might must not no yes ok okay ' +
-    'just very really about like as if then than there here what who when where why how all some any more most much many ' +
-    'one two three please well oh um uh er hmm').split(' ').forEach(function (w) { STOPW[w] = 1; });
-
-  var BASE_VERBS = ('go come eat see meet buy take visit arrive leave start finish have do get make say tell think feel find know ' +
-    'give send book check stay fly drink sleep pay watch play work wait call ask look want need try study walk talk help ' +
-    'open change rent move show bring catch forget enjoy speak agree cost live').split(' ');
-  var PAST = { go: 'went', come: 'came', eat: 'ate', see: 'saw', meet: 'met', buy: 'bought', take: 'took', visit: 'visited',
-    arrive: 'arrived', leave: 'left', start: 'started', finish: 'finished', have: 'had', do: 'did', get: 'got', make: 'made',
-    say: 'said', tell: 'told', think: 'thought', feel: 'felt', find: 'found', know: 'knew', give: 'gave', send: 'sent',
-    book: 'booked', check: 'checked', stay: 'stayed', fly: 'flew', drink: 'drank', sleep: 'slept', pay: 'paid',
-    watch: 'watched', play: 'played', work: 'worked', wait: 'waited', call: 'called', ask: 'asked', look: 'looked',
-    want: 'wanted', need: 'needed', try: 'tried', study: 'studied', walk: 'walked', talk: 'talked', help: 'helped',
-    open: 'opened', change: 'changed', rent: 'rented', move: 'moved', show: 'showed', bring: 'brought', catch: 'caught',
-    forget: 'forgot', enjoy: 'enjoyed', speak: 'spoke', agree: 'agreed', cost: 'cost', live: 'lived' };
-  var BASE_OF = {};
-  Object.keys(PAST).forEach(function (k) { BASE_OF[PAST[k]] = k; });
-  var VB = BASE_VERBS.join('|');
-  var PASTV = Object.keys(BASE_OF).join('|');
-  var TENSE_W = '(?:yesterday|last\\s+(?:night|week|month|year|summer|winter|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|' +
-    'this\\s+(?:morning|afternoon|evening)|\\d+\\s+(?:days?|hours?|weeks?)\\s+ago|a\\s+(?:day|week|month|year)\\s+ago)';
-  var MODALS = "did|does|do|didn't|doesn't|don't|can|could|will|would|should|must|may";
-
-  function pastOf(v) { var l = String(v).toLowerCase(); return PAST[l] || (l + 'ed'); }
-  function thirdOf(v) {
-    var l = String(v).toLowerCase();
-    if (l === 'have') return 'has';
-    if (l === 'do') return 'does';
-    if (l === 'go') return 'goes';
-    if (/(s|sh|ch|x|o)$/.test(l)) return l + 'es';
-    if (/[^aeiou]y$/.test(l)) return l.slice(0, -1) + 'ies';
-    return l + 's';
-  }
-
-  /* 각 규칙: tag(감점 항목) kind(문법/표현/표기) w(감점 폭) re(판별) msg(이유) fix(교정) */
-  var GRAMMAR = [
-    { tag: '시제(과거형)', kind: '문법', w: 16,
-      re: new RegExp('\\b(i|we|you|they|he|she)\\s+(' + VB + ')\\s+(' + TENSE_W + ')\\b', 'gi'),
-      msg: '과거 시점 표현(yesterday 등)이 있는데 동사가 현재형입니다. go → went처럼 과거형을 써야 합니다.',
-      fix: function (s, re) { return s.replace(re, function (all, subj, v, tm) { return subj + ' ' + pastOf(v) + ' ' + tm; }); } },
-    { tag: '시제(과거형)', kind: '문법', w: 16,
-      re: new RegExp('\\b(' + TENSE_W + ')\\s*,?\\s*(i|we|you|they|he|she)\\s+(' + VB + ')\\b', 'gi'),
-      msg: '과거 시점 다음의 동사가 현재형입니다. 과거형으로 바꿔야 문장이 맞습니다.',
-      fix: function (s, re) { return s.replace(re, function (all, tm, subj, v) { return tm + ', ' + subj + ' ' + pastOf(v); }); } },
-    { tag: '주어-동사 일치', kind: '문법', w: 14,
-      re: /\b(he|she|it)\s+(go|come|have|do|say|like|want|need|take|make|get|think|know|eat|live|work|look|feel|watch|study|play|try)\b/gi,
-      msg: '3인칭 단수 주어(he/she/it) 뒤에는 동사에 -s/-es를 붙입니다. (he goes, she has)',
-      fix: function (s, re) { return s.replace(re, function (all, subj, v) { return subj + ' ' + thirdOf(v); }); } },
-    { tag: 'be동사 + 동사원형', kind: '문법', w: 14,
-      re: new RegExp('\\b(i|we|you|they|he|she)\\s+(am|is|are)\\s+(' + VB + ')\\b', 'gi'),
-      msg: 'be동사 뒤에는 동사원형을 쓰지 않습니다. I am go ✗ → I am going / I go ○',
-      fix: function (s, re) { return s.replace(re, function (all, subj, be, v) { return subj + ' ' + v; }); } },
-    { tag: '주어-동사 일치', kind: '문법', w: 14,
-      re: /\b(i)\s+(are|is)\b|\b(you|we|they)\s+(is|am)\b|\b(he|she|it)\s+(are|am)\b/gi,
-      msg: '주어와 be동사가 맞지 않습니다. I am / you are / he is 로 맞춰 주세요.',
-      fix: function (s, re) {
-        return s.replace(re, function (all, i1, b1, s2, b2, s3, b3) {
-          if (i1) return i1 + ' am';
-          if (s2) return s2 + ' are';
-          return s3 + ' is';
-        });
-      } },
-    { tag: '조동사 뒤 동사형', kind: '문법', w: 14,
-      re: new RegExp('\\b(' + MODALS + ')\\s+(' + PASTV + ')\\b', 'gi'),
-      msg: '조동사(did/can/will 등) 뒤에는 동사원형이 옵니다. did went ✗ → did go ○',
-      fix: function (s, re) { return s.replace(re, function (all, m, v) { return m + ' ' + (BASE_OF[v.toLowerCase()] || v); }); } },
-    { tag: '조동사 중복', kind: '문법', w: 12,
-      re: /\b(can|could|will|would|should|must|may)\s+(can|could|will|would|should|must|may)\b/gi,
-      msg: '조동사를 두 번 쓰지 않습니다. can will ✗ → will ○',
-      fix: function (s, re) { return s.replace(re, function (all, a, b) { return b; }); } },
-    { tag: '의문문 어순', kind: '문법', w: 14,
-      re: /\bhow much (is|are) (it|this|that) cost\b/gi,
-      msg: '가격을 물을 때는 how much does it cost가 맞습니다. (is/are + cost ✗)',
-      fix: function (s, re) { return s.replace(re, 'how much does it cost'); } },
-    { tag: '의문문 어순', kind: '문법', w: 14,
-      re: /^(what|where|when|why|how)\s+(i|we|you|they|he|she)\s+(can|could|should|will|would|do|does|is|are)\b/i,
-      msg: '의문문은 의문사 + 조동사 + 주어 순서입니다. Where I can ✗ → Where can I ○',
-      fix: function (s, re) {
-        return s.replace(re, function (all, wh, subj, aux) { return wh + ' ' + aux + ' ' + subj; });
-      } },
-    { tag: '전치사', kind: '문법', w: 12,
-      re: /\b(go|goes|went|going)\s+((?:yesterday|today|tomorrow|last\s+\w+|this\s+\w+))\s+(school|work|hospital|station|airport|hotel|store|market|office)\b/gi,
-      msg: '장소 앞에는 to가 필요합니다. go school ✗ → go to school ○',
-      fix: function (s, re) { return s.replace(re, '$1 to $3 $2'); } },
-    { tag: '전치사', kind: '문법', w: 12,
-      re: /\bgo (school|hospital|market|store|airport|hotel|station|office)\b/gi,
-      msg: '장소로 “가다”는 go to + 장소입니다. go school ✗ → go to school ○',
-      fix: function (s, re) { return s.replace(re, 'go to $1'); } },
-    { tag: '전치사', kind: '문법', w: 12,
-      re: /\bgo to (there|here|home)\b/gi,
-      msg: 'there/here/home 앞에는 to를 쓰지 않습니다. go to there ✗ → go there ○',
-      fix: function (s, re) { return s.replace(re, 'go $1'); } },
-    { tag: '전치사', kind: '문법', w: 12,
-      re: /\barrive to\b/gi, msg: 'arrive는 arrive at(장소) / arrive in(도시)로 씁니다.',
-      fix: function (s, re) { return s.replace(re, 'arrive at'); } },
-    { tag: '전치사', kind: '문법', w: 12,
-      re: /\bin (monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi,
-      msg: '요일 앞에는 on을 씁니다. in Monday ✗ → on Monday ○',
-      fix: function (s, re) { return s.replace(re, 'on $1'); } },
-    { tag: '전치사', kind: '문법', w: 12,
-      re: /\bat (the )?(morning|afternoon|evening)\b/gi,
-      msg: '아침·오후·저녁은 in the morning / in the afternoon입니다.',
-      fix: function (s, re) { return s.replace(re, 'in the $2'); } },
-    { tag: '전치사', kind: '문법', w: 10,
-      re: /\blisten (music|the radio)\b/gi, msg: 'listen 뒤에는 to가 필요합니다. listen to music ○',
-      fix: function (s, re) { return s.replace(re, 'listen to $1'); } },
-    { tag: '전치사', kind: '문법', w: 10,
-      re: /\bwait (me|a minute|a moment)\b/gi, msg: 'wait는 wait for + 사람/시간입니다.',
-      fix: function (s, re) { return s.replace(re, 'wait for $1'); } },
-    { tag: '전치사', kind: '문법', w: 10,
-      re: /\bdepends? of\b/gi, msg: 'depend는 depend on입니다.',
-      fix: function (s, re) { return s.replace(re, 'depend on'); } },
-    { tag: '부정문', kind: '문법', w: 14,
-      re: /\b(i|we|you|they|he|she)\s+no\s+(like|want|need|have|know|go|think|understand|speak|eat|drink)\b/gi,
-      msg: '동사 부정은 do/does + not입니다. I no like ✗ → I don’t like ○',
-      fix: function (s, re) {
-        return s.replace(re, function (all, subj, v) {
-          var aux = (subj.toLowerCase() === 'he' || subj.toLowerCase() === 'she') ? 'doesn’t' : 'don’t';
-          return subj + ' ' + aux + ' ' + v;
-        });
-      } },
-    { tag: '관사', kind: '문법', w: 10,
-      re: /\b(i want|i need|i’d like|i'd like|i would like|can i get|could i get|give me)\s+(book|table|room|ticket|seat|menu|taxi|key|bag|card|phone)\b/gi,
-      msg: '셀 수 있는 단수 명사 앞에는 a/an/the가 필요합니다. I want book ✗ → I want a book ○',
-      fix: function (s, re) { return s.replace(re, '$1 a $2'); } },
-    { tag: '복수형', kind: '문법', w: 10,
-      re: /\b(informations|advices|furnitures|luggages|equipments|staffs)\b/gi,
-      msg: 'information/advice/furniture/luggage는 셀 수 없는 명사라 -s를 붙이지 않습니다.',
-      fix: function (s, re) { return s.replace(re, function (all, w) { return w.slice(0, -1); }); } },
-    { tag: '비교급', kind: '문법', w: 10,
-      re: /\b(more|most)\s+(better|worse|bigger|easier|faster|cheaper|higher)\b/gi,
-      msg: '이미 비교급·최상급인 형용사에 more/most를 겹쳐 쓰지 않습니다. more better ✗ → better ○',
-      fix: function (s, re) { return s.replace(re, '$2'); } },
-    { tag: '동사 용법', kind: '문법', w: 10,
-      re: /\bdiscuss about\b/gi, msg: 'discuss는 타동사라 about이 필요 없습니다.',
-      fix: function (s, re) { return s.replace(re, 'discuss'); } },
-    { tag: '동사 용법', kind: '문법', w: 10,
-      re: /\bexplain me\b/gi, msg: 'explain은 explain something to someone 형태입니다.',
-      fix: function (s, re) { return s.replace(re, 'explain to me'); } },
-    { tag: '동사 용법', kind: '문법', w: 10,
-      re: /\bi have went\b/gi, msg: '현재완료는 have + p.p.입니다. have went ✗ → have gone ○',
-      fix: function (s, re) { return s.replace(re, 'I have gone'); } },
-    { tag: '동사 용법', kind: '문법', w: 10,
-      re: /\bpeople is\b/gi, msg: 'people은 복수 취급합니다. people is ✗ → people are ○',
-      fix: function (s, re) { return s.replace(re, 'people are'); } },
-    { tag: '어순', kind: '문법', w: 10,
-      re: /\bi very (like|want|need|enjoy)\b/gi, msg: 'very는 동사를 꾸미지 못합니다. I very like ✗ → I really like ○',
-      fix: function (s, re) { return s.replace(re, 'I really $1'); } },
-    { tag: '철자', kind: '표기', w: 5,
-      re: /\b(yesterdy|yestarday|tommorow|tomorow|brekfast|resevation|recomend|pleese|thnaks|wich|becuase|alot|recieve|adress|resturant)\b/gi,
-      msg: '철자가 틀렸습니다. (yesterday, tomorrow, breakfast, reservation, recommend …)',
-      fix: function (s, re) {
-        var map = { yesterdy: 'yesterday', yestarday: 'yesterday', tommorow: 'tomorrow', tomorow: 'tomorrow', brekfast: 'breakfast',
-          resevation: 'reservation', recomend: 'recommend', pleese: 'please', thnaks: 'thanks', wich: 'which',
-          becuase: 'because', alot: 'a lot', recieve: 'receive', adress: 'address', resturant: 'restaurant' };
-        return s.replace(re, function (all, w) { return map[w.toLowerCase()] || w; });
-      } },
-    /* 문장 끝 마침표·구두점은 채점하지 않는다 (음성·모바일 입력은 마침표 없이 들어옴) */
-    { tag: '대문자', kind: '표기', w: 2,
-      re: /^[a-z]/, msg: '문장은 대문자로 시작합니다.', fix: function (s) { return s; } }
-  ];
-
-  var FIXES = [
-    { re: /\bi want to\b/gi, to: "I’d like to", why: 'I want to는 직역투예요. 공항·호텔·식당에서는 I’d like to가 훨씬 부드럽습니다.', kind: '정중함' },
-    { re: /\bgive me\b/gi, to: 'Could I get', why: 'give me는 명령처럼 들립니다. Could I get ~?으로 바꿔 보세요.', kind: '정중함' },
-    { re: /\bhow much (is|are) (it|this|that) cost\b/gi, to: 'how much does it cost', why: '의문문에서 조동사 does가 필요합니다. how much does it cost (○)', kind: '문법' },
-    { re: /\bI am agree\b/gi, to: 'I agree', why: 'agree는 동사라서 be동사와 함께 쓰지 않습니다.', kind: '문법' },
-    { re: /\bdiscuss about\b/gi, to: 'discuss', why: 'discuss는 타동사라 about이 필요 없습니다.', kind: '문법' },
-    { re: /\bexplain me\b/gi, to: 'explain to me', why: 'explain은 explain something to someone 형태입니다.', kind: '문법' },
-    { re: /\bvery delicious\b/gi, to: 'delicious', why: 'delicious는 이미 강한 형용사라 very를 붙이지 않는 편입니다.', kind: '자연스러움' },
-    { re: /\bmore better\b/gi, to: 'better', why: 'better는 이미 비교급입니다.', kind: '문법' },
-    { re: /\bHe don't\b/gi, to: 'He doesn’t', why: '3인칭 단수는 doesn’t입니다.', kind: '문법' },
-    { re: /\bpeople is\b/gi, to: 'people are', why: 'people은 복수 취급합니다.', kind: '문법' },
-    { re: /\bI have went\b/gi, to: 'I have gone', why: '현재완료는 have + p.p. (gone)입니다.', kind: '문법' },
-    { re: /\bCan you\b/g, to: 'Could you', why: 'Can you도 맞지만, 낯선 사람에게는 Could you가 더 공손합니다.', kind: '정중함' }
-  ];
-
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-  function wordsOf(s) { return String(s || '').replace(/[^A-Za-z' ]+/g, ' ').split(/\s+/).filter(Boolean); }
-  function ucFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-  function uniqCount(arr) {
-    var seen = {}, n = 0;
-    arr.forEach(function (x) { var l = x.toLowerCase(); if (!seen[l]) { seen[l] = 1; n++; } });
-    return n;
-  }
-
   function bandOf(score) {
     if (score >= 85) return { key: 'excellent', label: '우수', note: '문법·어휘·맥락이 모두 갖춰진 문장입니다.' };
     if (score >= 70) return { key: 'good', label: '양호', note: '의미는 통합니다. 표현을 조금만 다듬으면 85점대입니다.' };
@@ -814,7 +627,7 @@ var TVS = (function () {
         focus: ['☕ 일상 회화', '🍽️ 식당·카페'],
         effect: '부스 추천이 일상·식당 중심으로 바뀌고, 피드백 카드에 조사 교정이 먼저 나옵니다.' },
       { id: 'B', emoji: '🎤', name: '듣고 따라 말하기 몰입 — 쉐도잉 스퍼트', short: '쉐도잉 몰입',
-        desc: '카페·쇼핑·식당/약속 케이스와 영상 쉐도잉을 묶어, 〜てみてもいいですか？와 〜ことにしました를 상황 안에서 바로 연습합니다.',
+        desc: '카페·쇼핑·식당/약속 케이스와 영상 쉐도잉을 묶어, 〜でお願いします와 〜ことにしました를 상황 안에서 바로 연습합니다.',
         weights: { daily: 2.0, food: 1.7, shopping: 1.4 },
         focus: ['☕ 일상 회화', '🍽️ 식당·카페'],
         effect: '부스 추천이 일상·식당 중심으로 바뀝니다 (가중치 2.0).' }
