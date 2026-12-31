@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="DAMI VIP JAPANESE — 다미 전용 1:1 일본어 쉐도잉 오피스. 영상 쉐도잉 시어터 · 카페·쇼핑·식당/약속 롤플레잉">
 <title>🌸 DAMI VIP JAPANESE · 다미 전용 1:1 일본어 쉐도잉 오피스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{
   --paper:#F7F3EA; --paper2:#FFFDF8; --card:#FFFFFF;
@@ -19,7 +24,8 @@
   --sh1:0 1px 2px rgba(36,28,21,.05),0 6px 18px rgba(36,28,21,.06);
   --sh2:0 2px 6px rgba(36,28,21,.07),0 18px 44px rgba(36,28,21,.13);
   --r:18px;
-  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  /* Pretendard(한글·라틴) → Noto Sans JP(가나·한자) → 시스템 폴백: iOS Safari에서도 한글·일본어·후리가나가 한 벌로 매끄럽게 */
+  --sans:'Pretendard Variable','Pretendard','Noto Sans JP',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Hiragino Sans',sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
   /* 하단 탭바 높이 — 홈 인디케이터 안전영역 포함. 아래 UI는 모두 이 값을 기준으로 띄운다(JS가 실제 높이로 덮어씀) */
   --mnav-base:62px; --mnav-safe:env(safe-area-inset-bottom,0px); --mnav-total:calc(var(--mnav-base) + var(--mnav-safe));
@@ -27,10 +33,11 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);
-  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
-body{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden}
-button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-input,textarea,select{font-family:inherit;color:inherit}
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overscroll-behavior:none}
+body{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{font-family:var(--sans);font-style:normal;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+p{font-family:var(--sans)}
 #app{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;
   grid-template-columns:minmax(0,1fr) 388px;grid-template-rows:66px minmax(0,1fr)}
 
@@ -1319,12 +1326,14 @@ input,textarea,select{font-family:inherit;color:inherit}
 /* ============================================================
    🇯🇵 한자 후리가나(<ruby>) — 기본 ON · 상단 あ 버튼으로 ON/OFF
    ============================================================ */
+/* 일본어 본문·후리가나는 Noto Sans JP로 통일 — 가나와 한자의 획 굵기·모양이 한 벌로 맞는다 */
+ruby,rt,[lang="ja"],.vtSubJa,.patJa,.sayJa,.qJa{font-family:'Noto Sans JP','Pretendard Variable','Pretendard',sans-serif;font-synthesis-weight:none}
 ruby{ruby-position:over;ruby-align:center;font-style:normal;font-weight:inherit}
-rt{font-size:.56em;font-weight:600;color:#9A7C56;line-height:1.05;letter-spacing:0;font-style:normal;font-weight:700}
+rt{font-size:.56em;font-weight:500;line-height:1.2;letter-spacing:0;color:var(--muted,#7a6d5c);font-style:normal;transform:translateY(-0.08em)}
 html.no-furi rt{display:none}
 .fbCard.dark rt{color:#FFD79B}
 .callLine rt,.callLog .l rt{color:#A8702E}
-.vtSubJa rt{font-size:.5em;color:#A8702E;font-weight:800}
+.vtSubJa rt{font-size:.5em;color:#A8702E;font-weight:600}
 .vtSubBox.tight .vtSubJa rt{font-size:.47em}
 .vtSubBox.vtIntro .vtSubJa rt{color:#8A7660}
 #furiBtn{font-size:14px;font-weight:900;color:#8A5A2B;letter-spacing:-.02em}
@@ -1366,26 +1375,32 @@ html.no-furi rt{display:none}
   .vtSubBox.tight2 .vtSubKo{font-size:9.5px}
 }
 
-/* 후리가나(<rt>)가 위 줄·라벨에 닿지 않도록 읽기 여유 */
-.sh-sub{line-height:1.75}
-.dpItem .en,.dpSheet .dpItem .en{line-height:1.55}
-.dpEx .en{line-height:1.55}
-.pat .en{margin-top:6px;line-height:1.55}
-.drillPat{line-height:1.55}
-.drillHintBox{line-height:1.7}
-.vtLineTx .en{line-height:1.55}
-.vtDrEn{line-height:1.55}
-.qTxt{line-height:1.65}
-.qJa{line-height:1.55}
-.msg .bub .en{line-height:1.6}
-.rcRow .t{line-height:1.65}
-#armory .amChip .en{line-height:1.45}
-.opt{line-height:1.6}
-.rvBody{line-height:1.75}
-.vtSavedItem .en{line-height:1.55}
-.qbtn .b,.boothRow .tx .b{line-height:1.6}
-.pat .en{margin-top:9px}
-.pat .say{margin-top:8px}
+/* 후리가나(<rt>)가 윗줄·라벨·한자에 닿지 않도록 넉넉한 행간과 여유 */
+.sh-sub{line-height:1.95;margin-top:9px}
+.placeHero .tx .a{line-height:1.5;margin-top:4px}
+.placeHero .tx .a em{line-height:1.95}
+.placeHero .tx .b{line-height:1.7}
+.dpItem .en,.dpSheet .dpItem .en{line-height:1.9}
+.dpEx .en{line-height:1.9}
+.pat .n{margin-bottom:2px}
+.pat .en{margin-top:11px;line-height:1.95}
+.drillPat{line-height:1.9}
+.drillHintBox{line-height:1.9}
+.vtLineTx .en{line-height:1.9}
+.vtDrEn{line-height:1.9}
+.qTxt{line-height:1.9}
+.qJa{line-height:1.95;padding-top:12px}
+.msg .bub{padding-top:11px}
+.msg .bub .en{line-height:1.95}
+.rcRow .t{line-height:1.9}
+#armory .amChip .en{line-height:1.8}
+.opt{line-height:1.85}
+.rvBody{line-height:1.95}
+.vtSavedItem .en{line-height:1.9}
+.qbtn .b,.boothRow .tx .b{line-height:1.9}
+.pat .say{margin-top:10px}
+.vtSubJa{line-height:1.85;padding-top:2px}
+.vtSubBox.tight2 .vtSubJa{line-height:1.7}
 
 </style>
 </head>
@@ -1638,8 +1653,8 @@ var STAFF = [
     id: 'scenario', name: '이투니', en: 'Ituni', role: '실전 롤플레이 매니저', enRole: 'Roleplay Manager',
     emoji: '🎬', photo: 's_scenario', room: 'analyze', color: '#A4682F',
     tag: '카페 · 쇼핑 · 식당/약속 실전 대본 제작',
-    bio: '다미 대표님이 실제로 겪는 장면만 골라 상황극을 설계합니다. 카페 주문, 쇼핑 계산, 식당 예약과 약속 잡기— 여행과 일상에서 바로 쓰는 대본만 만듭니다.',
-    quote: '“실제로 쓸 상황만 만듭니다. 나머지는 시간 낭비니까요.”',
+    bio: '다미야가 실제로 겪는 장면만 골라 상황극을 설계해. 카페 주문, 쇼핑 계산, 식당 예약과 약속 잡기— 여행과 일상에서 바로 쓰는 대본만 만들어.',
+    quote: '“실제로 쓸 상황만 만들어. 나머지는 시간 낭비니까.”',
     stats: [['제작 케이스', '3개 상시'], ['이번 주', '3개']],
     todo: [
       ['카페·쇼핑·식당/약속 대본 v1', '오늘 10:30'],
@@ -2030,9 +2045,9 @@ var TALK_GROUPS = [
     spots: [[14.2, 9.6], [17.4, 10.8]],
     lines: [
       ['principal', '이투니 매니저, 오늘 부스는 카페·쇼핑·식당/약속 세 곳으로 갑시다. 다미 대표님은 듣기와 말하기를 늘리고 싶어 하세요.'],
-      ['scenario', '네 원장님. 카페 대본에 “ホットでお願いします。”와 “テイクアウトでお願いします。”를 첫 줄로 넣었습니다.'],
+      ['scenario', '네 원장님. 카페 대본에 “ホットでお願いします。”와 “テイクアウトでお願いします。”를 첫 줄로 넣었어.'],
       ['principal', '좋아요. 쇼핑에서는 “これ、包んでもらえますか？”, 식당·약속에서는 “週末はここに行くことにしました。”로 이어 가죠.'],
-      ['scenario', '축약(てる·ちゃう·んないと)도 대본에 자연스럽게 섞어 뒀습니다.'],
+      ['scenario', '축약(てる·ちゃう·んないと)도 대본에 자연스럽게 섞어 뒀어.'],
       ['principal', '듣기 → 따라 말하기 흐름이 한 줄로 이어지네요. 오늘 부스 세 곳에 그대로 반영하세요.']
     ]
   },
@@ -2064,7 +2079,7 @@ var TALK_GROUPS = [
     ids: ['scenario', 'tutor', 'phone'],
     spots: [[26.8, 21.9], [30.6, 21.9], [28.7, 24.5]],
     lines: [
-      ['scenario', '오늘 카페 대본, 실제 카운터에서 쓸 법한 말만 골랐어요.'],
+      ['scenario', '오늘 카페 대본, 실제 카운터에서 쓸 법한 말만 골랐어.'],
       ['tutor', '좋아요. “テイクアウトでお願いします。”는 「テ・イ・ク・ア・ウ・ト」를 한 호흡에, 「おねがいします」를 또박또박 말하는 게 포인트예요.'],
       ['phone', '저녁 통화에서도 같은 문장을 실제 속도로 들려줄게요.']
     ]
@@ -2075,7 +2090,7 @@ var TALK_GROUPS = [
     spots: [[14.8, 17.3], [17.8, 17.3]],
     lines: [
       ['tutor', '부스 2번 마이크 볼륨 확인하고, 쉐도잉 채점 기준을 다시 맞춰 봤어요.'],
-      ['scenario', '정확 일치 98점, 부분 일치는 90% 이상부터 높게 주는 방식이죠?'],
+      ['scenario', '정확 일치 98점, 부분 일치는 90% 이상부터 높게 주는 방식이지?'],
       ['tutor', '네. 구두점은 채점하지 않고, 빠진 소리를 알려 주게 만들었어요.']
     ]
   },
@@ -2093,7 +2108,7 @@ var TALK_GROUPS = [
     ids: ['scenario', 'tutor', 'analyst'],
     spots: [[17.9, 9.2], [21.4, 9.3], [19.4, 12.5]],
     lines: [
-      ['scenario', '쇼핑 대본에 “試着してもいいですか？” 흐름을 넣었어요.'],
+      ['scenario', '쇼핑 대본에 “試着してもいいですか？” 흐름을 넣었어.'],
       ['tutor', '사이즈가 크다고 말할 때 「ちょっと大きいかもしれません」도 같이 연습해요.'],
       ['analyst', '좋아요. 그 문장을 오늘의 취약 표현에 넣어 둘게요.']
     ]
@@ -2175,11 +2190,11 @@ var VIP_SOCIAL = [
     vipSpot: [12.6, 10.6], staffSpot: [13.4, 12.0],
     lines: [
       ['vip', '이투니 매니저님, 카페 대본 잘 봤어요.'],
-      ['scenario', '감사해요! “ホットでお願いします。”를 첫 줄로 넣었어요.'],
+      ['scenario', '고마워, 다미야! “ホットでお願いします。”를 첫 줄로 넣었어.'],
       ['vip', '실제 카운터에서 쓸 것 같아요 ㅎㅎ'],
-      ['scenario', '쇼핑·식당/약속까지 같은 난이도로 맞춰 뒀습니다.'],
+      ['scenario', '쇼핑·식당/약속까지 같은 난이도로 맞춰 뒀어.'],
       ['vip', '좋아요, 욕심내지 말고 하루 한 케이스만요.'],
-      ['scenario', '그게 제일 오래 남더라고요.']
+      ['scenario', '그게 제일 오래 남더라고.']
     ]
   },
   {
@@ -3094,7 +3109,7 @@ var TVS = (function () {
     var discussion = [
       ['analyst', '최근 6회 평균 ' + w.avg + '점, 상승폭 ' + (w.delta >= 0 ? '+' : '') + w.delta + '점입니다. ' + weak0 + ' 쪽이 확실히 좋아졌어요.'],
       ['tutor', '오늘 아침 패턴 두 개 — 〜でお願いします와 〜ことにしました — 를 오늘 부스에서 바로 확인하죠.'],
-      ['scenario', '카페·쇼핑·식당/약속 케이스를 오늘 부스에 넣었습니다. 듣기·말하기가 약하다고 하셔서 짧고 자주 쓰는 장면으로 골랐어요.'],
+      ['scenario', '카페·쇼핑·식당/약속 케이스를 오늘 부스에 넣었어. 듣기·말하기가 약하다고 해서 짧고 자주 쓰는 장면으로 골랐어.'],
       ['concierge', '목요일 아침은 15분이 한계니, 부스 1곳과 전화 1회로 묶어 제가 안내하겠습니다.'],
       ['principal', '두 안으로 정리해 다미 대표님께 올립니다. 선택과 결재는 다미 대표님이 하십니다.']
     ];
@@ -3428,7 +3443,7 @@ var TVS = (function () {
     var opinions = [
       { id: 'analyst', line: '최근 6회 평균 ' + w.avg + '점, 상승폭 ' + delta + '점입니다. 4축은 문법 ' + areas.grammar + ' · 어휘 ' + areas.vocabulary + ' · 유창성 ' + areas.fluency + ' · 맥락 ' + areas.context + '. 감점은 주로 ' + w0 + '에서 나왔습니다.' },
       { id: 'tutor', line: '채점을 엄격하게 바꾼 뒤로 대충 답하면 50점 아래로 내려갑니다. 이제 실제 약점이 보여요. ' + (weakPats[0] ? '‘' + weakPats[0].label + '’ 숙달도 ' + weakPats[0].mastery + '%부터 잡겠습니다.' : '기본 요청 패턴부터 다시 잡겠습니다.') },
-      { id: 'scenario', line: '카페·쇼핑·식당/약속 대본에 ‘' + w0 + '’' + josa(w0, '을', '를') + ' 넣어 다시 씁니다. 일상에서 세 번 반복하면 몸에 붙습니다.' },
+      { id: 'scenario', line: '카페·쇼핑·식당/약속 대본에 ‘' + w0 + '’' + josa(w0, '을', '를') + ' 넣어 다시 쓸게. 일상에서 세 번 반복하면 몸에 붙어.' },
       { id: 'phone', line: '밤 9시 통화 첫 3분은 축약 듣기 5문장으로 워밍업하고, 마지막에 같은 질문을 다시 물어 향상폭을 확인하겠습니다.' },
       { id: 'concierge', line: '오늘 순서는 ①레벨 테스트 ②카페 부스 ③저녁 리스닝 통화입니다. 아침은 15분씩만 잡아 뒀습니다.' },
       { id: 'principal', line: '결론은 두 갈래입니다. A안 ' + options[0].short + ', B안 ' + options[1].short + '. 고르시면 오늘 부스부터 바로 반영합니다.' }
@@ -3453,7 +3468,7 @@ var TVS = (function () {
       ['principal', '전원 모였습니다. 오늘 안건은 다미 대표님 판정 레벨 ' + lv + '와 4축 진단입니다.'],
       ['analyst', '평균 ' + w.avg + '점, 상승폭 ' + delta + '. 문법 ' + areas.grammar + ' · 어휘 ' + areas.vocabulary + ' · 유창성 ' + areas.fluency + ' · 맥락 ' + areas.context + '입니다.'],
       ['tutor', '엄격 채점으로 바뀌어서 대충 답하면 50점 아래로 내려갑니다. ' + w0 + '가 제일 자주 걸립니다.'],
-      ['scenario', '카페·쇼핑·식당/약속 대본에 ‘' + w0 + '’' + josa(w0, '을', '를') + ' 넣어 다시 쓰겠습니다.'],
+      ['scenario', '카페·쇼핑·식당/약속 대본에 ‘' + w0 + '’' + josa(w0, '을', '를') + ' 넣어 다시 쓸게.'],
       ['phone', '밤 9시 통화 첫 3분은 축약 듣기로 워밍업하겠습니다.'],
       ['concierge', '오늘 순서는 레벨 테스트 → 카페 부스 → 저녁 통화. 15분씩만 잡았습니다.'],
       ['analyst', 'A안은 기초 표현 보강, B안은 쉐도잉 몰입으로 정리했습니다.'],
@@ -8399,7 +8414,7 @@ var TVE = window.TVE || {};
   }
   var CHEER_LINES = [
     '축하합니다 다미 대표님! 오늘 미션 완료! 🎉',
-    '와! 스트릭 이어 가는 거예요! 🔥',
+    '와, 다미야! 스트릭 이어 가는 거야! 🔥',
     '오늘도 해내셨네요. 내일 봬요!',
     '완벽해요. 이대로만 가면 B2- 금방입니다!',
     '박수! 오늘 문장 하나가 진짜 내 것이 됐어요 👏',

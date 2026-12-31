@@ -8,7 +8,8 @@
   --sh1:0 1px 2px rgba(36,28,21,.05),0 6px 18px rgba(36,28,21,.06);
   --sh2:0 2px 6px rgba(36,28,21,.07),0 18px 44px rgba(36,28,21,.13);
   --r:18px;
-  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  /* Pretendard(한글·라틴) → Noto Sans JP(가나·한자) → 시스템 폴백: iOS Safari에서도 한글·일본어·후리가나가 한 벌로 매끄럽게 */
+  --sans:'Pretendard Variable','Pretendard','Noto Sans JP',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Hiragino Sans',sans-serif;
   --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
   /* 하단 탭바 높이 — 홈 인디케이터 안전영역 포함. 아래 UI는 모두 이 값을 기준으로 띄운다(JS가 실제 높이로 덮어씀) */
   --mnav-base:62px; --mnav-safe:env(safe-area-inset-bottom,0px); --mnav-total:calc(var(--mnav-base) + var(--mnav-safe));
@@ -16,10 +17,11 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);
-  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
-body{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden}
-button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-input,textarea,select{font-family:inherit;color:inherit}
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overscroll-behavior:none}
+body{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{font-family:var(--sans);font-style:normal;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+p{font-family:var(--sans)}
 #app{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;
   grid-template-columns:minmax(0,1fr) 388px;grid-template-rows:66px minmax(0,1fr)}
 
@@ -1308,12 +1310,14 @@ input,textarea,select{font-family:inherit;color:inherit}
 /* ============================================================
    🇯🇵 한자 후리가나(<ruby>) — 기본 ON · 상단 あ 버튼으로 ON/OFF
    ============================================================ */
+/* 일본어 본문·후리가나는 Noto Sans JP로 통일 — 가나와 한자의 획 굵기·모양이 한 벌로 맞는다 */
+ruby,rt,[lang="ja"],.vtSubJa,.patJa,.sayJa,.qJa{font-family:'Noto Sans JP','Pretendard Variable','Pretendard',sans-serif;font-synthesis-weight:none}
 ruby{ruby-position:over;ruby-align:center;font-style:normal;font-weight:inherit}
-rt{font-size:.56em;font-weight:600;color:#9A7C56;line-height:1.05;letter-spacing:0;font-style:normal;font-weight:700}
+rt{font-size:.56em;font-weight:500;line-height:1.2;letter-spacing:0;color:var(--muted,#7a6d5c);font-style:normal;transform:translateY(-0.08em)}
 html.no-furi rt{display:none}
 .fbCard.dark rt{color:#FFD79B}
 .callLine rt,.callLog .l rt{color:#A8702E}
-.vtSubJa rt{font-size:.5em;color:#A8702E;font-weight:800}
+.vtSubJa rt{font-size:.5em;color:#A8702E;font-weight:600}
 .vtSubBox.tight .vtSubJa rt{font-size:.47em}
 .vtSubBox.vtIntro .vtSubJa rt{color:#8A7660}
 #furiBtn{font-size:14px;font-weight:900;color:#8A5A2B;letter-spacing:-.02em}
@@ -1355,23 +1359,29 @@ html.no-furi rt{display:none}
   .vtSubBox.tight2 .vtSubKo{font-size:9.5px}
 }
 
-/* 후리가나(<rt>)가 위 줄·라벨에 닿지 않도록 읽기 여유 */
-.sh-sub{line-height:1.75}
-.dpItem .en,.dpSheet .dpItem .en{line-height:1.55}
-.dpEx .en{line-height:1.55}
-.pat .en{margin-top:6px;line-height:1.55}
-.drillPat{line-height:1.55}
-.drillHintBox{line-height:1.7}
-.vtLineTx .en{line-height:1.55}
-.vtDrEn{line-height:1.55}
-.qTxt{line-height:1.65}
-.qJa{line-height:1.55}
-.msg .bub .en{line-height:1.6}
-.rcRow .t{line-height:1.65}
-#armory .amChip .en{line-height:1.45}
-.opt{line-height:1.6}
-.rvBody{line-height:1.75}
-.vtSavedItem .en{line-height:1.55}
-.qbtn .b,.boothRow .tx .b{line-height:1.6}
-.pat .en{margin-top:9px}
-.pat .say{margin-top:8px}
+/* 후리가나(<rt>)가 윗줄·라벨·한자에 닿지 않도록 넉넉한 행간과 여유 */
+.sh-sub{line-height:1.95;margin-top:9px}
+.placeHero .tx .a{line-height:1.5;margin-top:4px}
+.placeHero .tx .a em{line-height:1.95}
+.placeHero .tx .b{line-height:1.7}
+.dpItem .en,.dpSheet .dpItem .en{line-height:1.9}
+.dpEx .en{line-height:1.9}
+.pat .n{margin-bottom:2px}
+.pat .en{margin-top:11px;line-height:1.95}
+.drillPat{line-height:1.9}
+.drillHintBox{line-height:1.9}
+.vtLineTx .en{line-height:1.9}
+.vtDrEn{line-height:1.9}
+.qTxt{line-height:1.9}
+.qJa{line-height:1.95;padding-top:12px}
+.msg .bub{padding-top:11px}
+.msg .bub .en{line-height:1.95}
+.rcRow .t{line-height:1.9}
+#armory .amChip .en{line-height:1.8}
+.opt{line-height:1.85}
+.rvBody{line-height:1.95}
+.vtSavedItem .en{line-height:1.9}
+.qbtn .b,.boothRow .tx .b{line-height:1.9}
+.pat .say{margin-top:10px}
+.vtSubJa{line-height:1.85;padding-top:2px}
+.vtSubBox.tight2 .vtSubJa{line-height:1.7}
