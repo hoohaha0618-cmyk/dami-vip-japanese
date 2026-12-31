@@ -91,7 +91,7 @@ step('share:sms', "TVEOPEN.share.sms('본문').indexOf('sms:?&body=') === 0 ? 'o
 step('share:texts', "(TVEOPEN.share.allHandsText().indexOf('전체회의 결과') >= 0 && TVEOPEN.share.levelText().indexOf('레벨별 실력 테스트') >= 0) ? 'ok' : 'missing'")
 step('allhands:start', "TVEOPEN.allHands(); JSON.stringify(TVE.allHandsState().phase)")
 step('allhands:state', "TVE.allHandsState().staff.filter(function(s){return s.group==='allhands';}).length")
-step('staff = 6명 (조인성·이투니·허남준·정해인·공유·변우석)', "STAFF.map(function(s){return s.name;}).join(',')")
+step('staff = 6명 (조인성·이투니·허남준·최현욱·공유·변우석)', "STAFF.map(function(s){return s.name;}).join(',')")
 
 print('\n[신규 4대 UX]')
 step('trip:info', "JSON.stringify(TVS.tripInfo())")

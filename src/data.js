@@ -49,7 +49,7 @@ var STAFF = [
     ]
   },
   {
-    id: 'analyst', name: '정해인', en: 'Jung Haein', role: '표현·어휘 코치', enRole: 'Expressions & Vocabulary Coach',
+    id: 'analyst', name: '최현욱', en: 'Choi Hyunwook', role: '표현·어휘 코치', enRole: 'Expressions & Vocabulary Coach',
     emoji: '📖', photo: 'a_data', room: 'analyze', color: '#4C6E8F',
     tag: '표현 정리 · 어휘 추적 · 레벨 리포트',
     bio: '매일의 답변을 채점하고 문장 단위로 표현과 어휘를 쌓아 올립니다. 다미 대표님이 어디서 막히는지— 조사인지, 축약인지, 어휘인지—를 가장 정확히 아는 사람입니다.',
@@ -553,7 +553,7 @@ var VIP_SOCIAL = [
     vipSpot: [19.2, 9.4], staffSpot: [17.6, 10.2],
     lines: [
       ['vip', '조인성 원장님, 오늘 로드맵에서 N3 이야기 해 주세요.'],
-      ['principal', '물론이죠. 정해인 코치님 곡선을 보니 리스닝이 8% 올랐어요. 이 흐름이면 N3가 가깝습니다.'],
+      ['principal', '물론이죠. 최현욱 코치님 곡선을 보니 리스닝이 8% 올랐어요. 이 흐름이면 N3가 가깝습니다.'],
       ['vip', '1년 배운 보람이 있네요. 듣고 말하는 게 제일 어려웠는데.'],
       ['principal', '그래서 이번 주는 카페·쇼핑·식당/약속 케이스로만 갑시다.'],
       ['vip', '좋아요. 무리하지 않고 매일 10분씩 할게요.'],
@@ -576,7 +576,7 @@ var VIP_SOCIAL = [
     id: 'analyst-coffee', place: '☕ 스페셜티 커피바', coffee: true, partner: 'analyst',
     vipSpot: [30.4, 22.8], staffSpot: [30.4, 21.2],
     lines: [
-      ['vip', '정해인 코치님, 요즘 제 리스닝 점수 어때요?'],
+      ['vip', '최현욱 코치님, 요즘 제 리스닝 점수 어때요?'],
       ['analyst', '최근 6회 평균 74점, 상승폭 +9점입니다. 쉐도잉 일치도도 82%까지 왔어요.'],
       ['vip', '오, 커피 맛이 좋아서 그런가요 ㅋㅋ'],
       ['analyst', 'ㅋㅋ 그럼 오늘도 한 잔 더 하시죠. 저는 숫자로 증명할게요.'],

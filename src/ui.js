@@ -394,7 +394,7 @@
       var sw = TVS.weekSummary();
       return {
         title: '🗣️ 커리큘럼·분석실', sub: '시나리오 설계자와 레벨·데이터 분석가의 작업 공간',
-        body: '<div class="placeHero"><div class="em">📈</div><div class="tx"><div class="k">CURRICULUM & DATA LAB</div><div class="a">이투니 · 정해인</div>' +
+        body: '<div class="placeHero"><div class="em">📈</div><div class="tx"><div class="k">CURRICULUM & DATA LAB</div><div class="a">이투니 · 최현욱</div>' +
           '<div class="b">다미 대표님의 실제 일정으로 케이스를 만들고, 매일의 테스트를 문장 단위로 분석합니다.</div></div></div>' +
           '<div class="bars">' + [['말하기 유창성', 74], ['표현 정확도', 68], ['여행 어휘', 81], ['비즈니스', 62]].map(function (b) {
             return '<div class="barRow"><div class="lb">' + b[0] + '</div><div class="tr"><div class="fl" style="width:' + b[1] + '%"></div></div><div class="vl">' + b[1] + '</div></div>';
@@ -2192,7 +2192,7 @@
     show({
       view: 'test', cls: 'narrow', kicker: 'DAILY LEVEL TEST · 10 QUESTIONS',
       title: '🧪 ' + (T.title || '데일리 레벨 테스트'),
-      sub: '정해인 레벨·데이터 분석가 · ' + esc(q.level) + ' · ' + (i + 1) + ' / ' + total + ' 문제',
+      sub: '최현욱 레벨·데이터 분석가 · ' + esc(q.level) + ' · ' + (i + 1) + ' / ' + total + ' 문제',
       body: body,
       foot: '<button class="btn ghost" id="lvQuit">그만하기</button><button class="btn amber" style="flex:1" id="gradeBtn">' +
         (q.kind === 'write' ? '채점하고 ' : '') + (i === total - 1 ? '결과 보기 ›' : '다음 문제 ›') + '</button>',
@@ -2341,7 +2341,7 @@
       '<div class="note" style="margin-top:8px">복사·메일·문자는 브라우저에서 기본 앱을 열어 보냅니다. 실제 발송은 직접 확인 후 눌러 주세요.</div>';
     show({
       view: 'test-result', cls: 'narrow', kicker: 'LEVEL REPORT · 10 QUESTIONS', title: '📈 데일리 레벨 테스트 리포트',
-      sub: TVS.dateLabel() + ' · 정해인 레벨·데이터 분석가 · 판정 ' + judged + ' (' + score + '점 / 100)',
+      sub: TVS.dateLabel() + ' · 최현욱 레벨·데이터 분석가 · 판정 ' + judged + ' (' + score + '점 / 100)',
       body: body,
       foot: '<button class="btn ghost" id="lvAgain">↺ 다시 테스트</button><button class="btn amber" style="flex:1" id="lvBooth">🎙️ 부스로 연습</button>',
       after: function () {
@@ -2467,7 +2467,7 @@
     var w = TVS.weekSummary();
     var tests = S.tests.slice(-6);
     show({
-      view: 'report', cls: 'wide', kicker: 'LEVEL & DATA REPORT', title: '📈 학습 리포트', sub: '정해인 레벨·데이터 분석가 · 최근 6회 테스트 기준',
+      view: 'report', cls: 'wide', kicker: 'LEVEL & DATA REPORT', title: '📈 학습 리포트', sub: '최현욱 레벨·데이터 분석가 · 최근 6회 테스트 기준',
       body: '<div class="resultHero"><div class="ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="#EEE3D0" stroke-width="9"></circle>' +
         '<circle cx="52" cy="52" r="44" fill="none" stroke="url(#gg2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (2 * Math.PI * 44) + '" stroke-dashoffset="' + (2 * Math.PI * 44 * (1 - S.score / 100)) + '"></circle>' +
         '<defs><linearGradient id="gg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C79A68"/><stop offset="1" stop-color="#DE8A2B"/></linearGradient></defs></svg>' +

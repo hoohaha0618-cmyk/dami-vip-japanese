@@ -923,7 +923,7 @@ var TVS = (function () {
     L.push('');
     L.push('[취약 포인트] ' + ((p.weak && p.weak.length) ? p.weak.join(' · ') : '없음'));
     L.push('');
-    L.push('— 정해인 레벨·데이터 분석가');
+    L.push('— 최현욱 레벨·데이터 분석가');
     return L.join('\n');
   }
 
