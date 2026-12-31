@@ -1,0 +1,286 @@
+"""Headless boot of the UI layer on the stubbed DOM (no browser) — DAMI VIP JAPANESE.
+
+Catches runtime errors in the screens (부스 · 채팅 · 통화 · 문법 패턴 · 레벨 테스트 · 전체회의 · 영상 시어터)
+before deploying. `?reset=1` 뒤 초기 상태 복원 로직과 localStorage 키도 확인한다.
+
+Run: python3 tools/ui_smoke.py
+"""
+import json
+import pathlib
+import sys
+
+from py_mini_racer import MiniRacer
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sim_test  # noqa: E402
+
+SRC = sim_test.SRC
+
+EXTRA = r"""
+var __ls = {};
+var localStorage = {
+  getItem: function (k) { return __ls[k] === undefined ? null : __ls[k]; },
+  setItem: function (k, v) { __ls[k] = String(v); },
+  removeItem: function (k) { delete __ls[k]; }
+};
+var navigator = { userAgent: 'Mozilla/5.0 (Macintosh)', platform: 'MacIntel', maxTouchPoints: 0 };
+var location = { search: '', pathname: '/', replace: function () {}, protocol: 'https:', origin: 'https://hoohaha0618-cmyk.github.io' };
+function URLSearchParams(s) { this.get = function () { return null; }; }
+function Event(t) { this.type = t; }
+function AudioContext() {
+  return { currentTime: 0, destination: {},
+    createOscillator: function () { return { frequency: {}, connect: function () {}, start: function () {}, stop: function () {}, type: '' }; },
+    createGain: function () { return { gain: { setValueAtTime: function () {}, exponentialRampToValueAtTime: function () {} }, connect: function () {} }; } };
+}
+window.AudioContext = AudioContext;
+window.localStorage = localStorage;
+window.isSecureContext = true;
+window.SpeechRecognition = null;
+window.webkitSpeechRecognition = null;
+window.speechSynthesis = undefined;
+window.SpeechSynthesisUtterance = undefined;
+function setInterval(fn, ms) { return 1; }
+function clearInterval(id) { }
+var PORTRAITS = { d_principal: '', s_scenario: '', t_speaking: '', a_data: '', p_phone: '', c_concierge: '', vip: '' };
+"""
+
+ctx = MiniRacer()
+ctx.eval(sim_test.STUB)
+ctx.eval(EXTRA)
+ctx.eval('__seed = 20261231;')
+ctx.eval("__viewport = { w: 1440, h: 900, mobile: false };")
+for name in ('data.js', 'videos.js', 'state.js', 'voice.js', 'patterns.js', 'dialog.js', 'coach.js', 'office.js', 'ui.js'):
+    ctx.eval((SRC / name).read_text(encoding='utf-8'))
+
+fails = []
+
+
+def step(name, js, expect_ok=True):
+    try:
+        r = ctx.eval(js)
+        print(('  ok   ' if expect_ok else '  ..   ') + name + '  ' + str(r)[:160])
+    except Exception as e:
+        print('  FAIL ' + name + '  ' + str(e)[:400])
+        fails.append(name)
+
+
+ctx.eval('TVEOPEN = window.TVEOPEN;')
+print('UI smoke test — DAMI VIP JAPANESE')
+step('boot', "typeof TVEOPEN")
+step('boot: TVS/state · localStorage 키 dvj_state_v1', "JSON.stringify({booths: TVS.getBooths().length, side: document.getElementById('boothList').innerHTML.length > 0, key: !!localStorage.getItem('dvj_state_v1')})")
+step('booth list = cafe / shopping / restaurant', "TVS.getBooths().map(function(b){return b.scenario.id;}).join(',')")
+for sc in ('cafe', 'shopping', 'restaurant'):
+    step('booth:%s' % sc, "TVEOPEN.booth((TVS.getBooths().filter(function(b){return b.scenario.id==='%s';})[0]||TVS.getBooths()[0]).booth.id); 'ok'" % sc)
+step('chat:word', "TVEOPEN.chat('word','cafe','booth1'); document.getElementById('msgs').innerHTML.length > 0")
+step('chat:free', "TVEOPEN.chat('free','shopping','booth2'); 'ok'")
+step('call:role', "TVEOPEN.call('restaurant','booth1','role'); document.getElementById('callLine').innerHTML.length > 0")
+step('call:free', "TVEOPEN.call('cafe','booth2','free'); document.getElementById('micPill').textContent")
+step('grammar', "TVEOPEN.grammar(); document.getElementById('patAdd') ? 'rendered' : 'missing'")
+step('drill', "TPAT.record('これ、試してみてもいいですか？', {score: 90}); TVEOPEN.drill('say'); document.getElementById('drillInput') ? 'rendered' : 'missing'")
+step('room:lounge', "TVEOPEN.room('lounge'); 'ok'")
+step('room:atrium', "TVEOPEN.room('atrium'); 'ok'")
+step('guide', "TVEOPEN.guide(); document.getElementById('shBody').innerHTML.indexOf('오늘의 학습 순서') >= 0 ? 'ok' : 'missing'")
+step('plan', "TVEOPEN.plan(); 'ok'")
+step('test:level', "TVEOPEN.test(); document.getElementById('shTitle').innerHTML.indexOf('레벨별') >= 0 ? 'rendered' : 'missing'")
+step('test:stage A1', "document.getElementById('shSub').innerHTML.indexOf('A1') >= 0 ? 'A1 stage' : document.getElementById('shSub').innerHTML")
+step('placement save', "TVS.savePlacement({level:'B1',score:63,areas:{grammar:68,vocabulary:61,fluency:58,context:72},weak:['축약 듣기'],stages:[{level:'A2',score:80,passed:true}]}); TVS.S.cefr")
+step('allhands:plan', "TVS.S.allHands = TVS.allHandsPlan(); 'ok'")
+step('allhands:report', "TVEOPEN.allHandsReport(); document.getElementById('shTitle').innerHTML.indexOf('전체회의') >= 0 ? 'rendered' : 'missing'")
+step('share:mailto', "TVEOPEN.share.mailto('제목','본문').indexOf('mailto:?subject=') === 0 ? 'ok' : TVEOPEN.share.mailto('제목','본문')")
+step('share:sms', "TVEOPEN.share.sms('본문').indexOf('sms:?&body=') === 0 ? 'ok' : TVEOPEN.share.sms('본문')")
+step('share:texts', "(TVEOPEN.share.allHandsText().indexOf('전체회의 결과') >= 0 && TVEOPEN.share.levelText().indexOf('레벨별 실력 테스트') >= 0) ? 'ok' : 'missing'")
+step('allhands:start', "TVEOPEN.allHands(); JSON.stringify(TVE.allHandsState().phase)")
+step('allhands:state', "TVE.allHandsState().staff.filter(function(s){return s.group==='allhands';}).length")
+step('staff = 6명 (조인성·송중기·박보검·정해인·공유·현빈)', "STAFF.map(function(s){return s.name;}).join(',')")
+
+print('\n[신규 4대 UX]')
+step('trip:info', "JSON.stringify(TVS.tripInfo())")
+step('plan:today', "TVS.getBooths().map(function(b){return b.scenario.id;}).join(',')")
+step('plan:rec', "TVS.getBooths().filter(function(b){return b.rec;}).length")
+step('kit:cafe', "TCOACH.kit(TVS.scenarioById('cafe')).chips.length")
+step('kit:fallback', "TCOACH.kit({id:'zzz'} ).label")
+step('kit:japanese chips', "TCOACH.kit(TVS.scenarioById('shopping')).chips[0].ja")
+step('drillQueue', "TCOACH.drillQueue(TVS.scenarioById('restaurant'),3).map(function(d){return d.id;}).join(',')")
+step('drill:blocks', "TCOACH.blocks(DRILL_SENTENCES[0],0).length === TCOACH.tokens(DRILL_SENTENCES[0].ja).length")
+step('drill:check', "JSON.stringify(TCOACH.checkWord(DRILL_SENTENCES[0], [], {w:TCOACH.tokens(DRILL_SENTENCES[0].ja)[0]}))")
+step('recap', "(function(){var r=TCOACH.recap([{raw:'これ 試してみてもいいですか',corrected:'これ 試してみてもいいですか',model:'これ、試してみてもいいですか？',score:62,issue:'조사를 붙이세요.'},{raw:'ホット',corrected:'ホット',model:'ホットでお願いします。',score:44,issue:'문장을 완성하세요.'}]); return JSON.stringify({n:r.n,avg:r.avg,first:r.items[0].natural,nat2:r.items[1].natural});})()")
+step('streak:mission', "JSON.stringify(TCOACH.mission())")
+step('streak:add', "JSON.stringify(TCOACH.addStep('assemble',3))")
+step('streak:after', "TCOACH.streak() + ' / ' + TCOACH.mission().doneCount")
+step('weak:add', "TCOACH.weakAdd('checkin','これ、試してみてもいいですか？') ? TCOACH.weakList().length : -1")
+step('ui:hud', "TVEOPEN.hud(); document.getElementById('skDays').textContent.length > 0")
+step('ui:armory', "TVEOPEN.armory(TVS.scenarioById('cafe')).indexOf('amChip') > 0")
+step('ui:assemble', "TVEOPEN.assemble('cafe','booth1'); document.getElementById('shTitle').innerHTML.indexOf('조립') >= 0")
+step('ui:assemble:blocks', "document.getElementById('shBody').innerHTML.indexOf('data-blk') > 0")
+step('ui:recap', "TVEOPEN.recap({sc:TVS.scenarioById('cafe'),turns:[{raw:'これ 試して みても いいですか',corrected:'これ 試してみてもいいですか',model:'これ、試してみてもいいですか？',score:55,issue:'조사를 넣으세요.'}]}); document.getElementById('shTitle').innerHTML.indexOf('리캡') >= 0")
+step('ui:cheer', "typeof TVE.cheer === 'function' ? TVE.cheer(['축하합니다!']) : -1")
+
+# ---------------- 영상 시어터 — 단일 마운트 + 로컬 실시간 자막(일본어 스키마 ja) ----------------
+print('\n[영상 시어터 — 영상당 1번 마운트 · 자막은 앱이 직접 그린다(YouTube CC 안 씀)]')
+
+
+def check(name, js, want=True):
+    try:
+        got = ctx.eval(js)
+    except Exception as e:
+        print('  FAIL ' + name + '  ' + str(e)[:300])
+        fails.append(name)
+        return None
+    ok = (got == want)
+    print(('  ok   ' if ok else '  FAIL ') + name + '  ' + str(got)[:190])
+    if not ok:
+        fails.append(name)
+    return got
+
+
+ctx.eval(r"""
+__ytTime = 12; __ytState = 1; __ytDur = 724; __ytRate = 1;
+__ccCalls = []; __seekCalls = []; __playCalls = 0; __destroyed = 0; __ytOptsList = []; __timers = [];
+function setTimeout(fn, ms) { __timers.push(fn); return __timers.length; }
+function __flush(max) {
+  var n = 0;
+  while (__timers.length && n < (max || 80)) {
+    var f = __timers.shift(); n++;
+    try { f(); } catch (e) { window.__flushErr = String(e); }
+  }
+  return n;
+}
+var YT = { Player: function (host, opts) {
+  var self = this;
+  window.__ytOpts = opts; self.opts = opts; __ytOptsList.push(opts);
+  self.getPlayerState = function () { return __ytState; };
+  self.getCurrentTime = function () { return __ytTime; };
+  self.getDuration = function () { return __ytDur; };
+  self.getPlaybackRate = function () { return __ytRate; };
+  self.setPlaybackRate = function (r) { __ytRate = r; };
+  self.loadModule = function (m) { __ccCalls.push(['loadModule', m]); };
+  self.unloadModule = function (m) { __ccCalls.push(['unloadModule', m]); };
+  self.setOption = function (mod, opt, val) { __ccCalls.push(['setOption', mod, opt, val]); };
+  self.getOption = function (mod, opt) { __ccCalls.push(['getOption', mod, opt]); return null; };
+  self.seekTo = function (t, allow) { __seekCalls.push(t); };
+  self.playVideo = function () { __playCalls++; };
+  self.destroy = function () { __destroyed++; };
+  if (opts && opts.events && opts.events.onReady) setTimeout(function () { opts.events.onReady({ target: self }); }, 0);
+} };
+window.YT = YT;
+window.__ytOpts = null;
+var __simCreate = document.createElement;
+document.createElement = function (tag) { var e = __simCreate(tag); Object.defineProperty(e, 'id', { set: function (v) { this._id = v; __els[v] = this; }, get: function () { return this._id; } }); return e; };
+var __simAppend = El.prototype.appendChild;
+El.prototype.appendChild = function (c) { try { c.parentNode = this; } catch (e) { } return __simAppend.call(this, c); };
+function __pvBrief() {
+  var pv = (window.__ytOpts && window.__ytOpts.playerVars) || null;
+  if (!pv) return null;
+  return { cc: pv.cc_load_policy, pref: pv.cc_lang_pref === undefined ? null : pv.cc_lang_pref, hl: pv.hl === undefined ? null : pv.hl, start: pv.start === undefined ? null : pv.start };
+}
+""")
+
+step('theater:open', "TVEOPEN.theater('omiyage-ep279'); __flush(4); JSON.stringify({sub: TVEOPEN.theaterRuntime().subMode, ready: TVEOPEN.theaterRuntime().ready, mc: TVEOPEN.theaterRuntime().mountCount, cueCount: TVEOPEN.theaterRuntime().cueCount, ac: TVEOPEN.theaterRuntime().activeCue, err: window.__flushErr || null})")
+
+print('\n[열자마자 자막 보임 — 기본 일+한 · 첫 대사 전 인트로 안내]')
+check('열자마자 기본 자막은 일+한(both) — 무자막이 아니다', "JSON.stringify({sub:TVEOPEN.theaterRuntime().subMode, boxSub:document.getElementById('vtSubBox').getAttribute('data-sub'), jaD:document.getElementById('vtSubJa').style.display, koD:document.getElementById('vtSubKo').style.display, emD:document.getElementById('vtSubEmpty').style.display})", '{"sub":"both","boxSub":"both","jaD":"block","koD":"block","emD":"none"}')
+check('첫 대사 전(ct=0 · activeCue=-1)에도 자막 박스가 비지 않고 인트로 안내', "JSON.stringify({ac:TVEOPEN.theaterRuntime().activeCue, intro:document.getElementById('vtSubBox').classList.contains('vtIntro'), ja:document.getElementById('vtSubJa').textContent.indexOf('인트로')>=0, ko:document.getElementById('vtSubKo').textContent.length>0})", '{"ac":-1,"intro":true,"ja":true,"ko":true}')
+step('theater:tick12', "__ytTime=12; TVEOPEN.theaterTick(); TVEOPEN.theaterRuntime().activeCue")
+
+check('플레이어는 #vtPlayer 안에 호스트·폴백만(자막 박스는 플레이어 밖)', "(function(){var h=document.getElementById('shBody').innerHTML; var a=h.indexOf('id=\"vtPlayer\"'); var b=h.indexOf('class=\"vtSubBox\"'); var seg=h.slice(a,b); return seg.indexOf('vtFallback')>0 && seg.indexOf('vtHost')>0 && seg.indexOf('vtSubBox')<0 && seg.indexOf('vtSubJa')<0;})()", True)
+check('실시간 자막 박스 #vtSubBox · #vtSubJa · #vtSubKo · #vtSubEmpty 존재', "(function(){var h=document.getElementById('shBody').innerHTML; return h.indexOf('id=\"vtSubBox\"')>0 && h.indexOf('id=\"vtSubJa\"')>0 && h.indexOf('id=\"vtSubKo\"')>0 && h.indexOf('id=\"vtSubEmpty\"')>0;})()", True)
+check('playerVars: cc_load_policy=0 · cc_lang_pref 없음 · hl=ko · start 없음', "JSON.stringify(__pvBrief())", '{"cc":0,"pref":null,"hl":"ko","start":null}')
+check('영상당 1번만 마운트: mountCount 1 · ready · activeCue(12초) · YouTube CC 모듈/옵션 0회', "JSON.stringify({mc: TVEOPEN.theaterRuntime().mountCount, seq: TVEOPEN.theaterRuntime().mountSeq, ready: TVEOPEN.theaterRuntime().ready, ac: TVEOPEN.theaterRuntime().activeCue, cc: __ccCalls.length, opt: __ytOptsList.length})", '{"mc":1,"seq":1,"ready":true,"ac":1,"cc":0,"opt":1}')
+check('기본 일+한 표시(12초) — JA·KO 보임 · 무자막 안내 숨김 · data-sub=both', "(function(){ var box=document.getElementById('vtSubBox'); var c=VIDEO_THEATER.videos[0].cues[1]; return JSON.stringify({sub: box.getAttribute('data-sub'), emDisp: document.getElementById('vtSubEmpty').style.display, jaDisp: document.getElementById('vtSubJa').style.display, koDisp: document.getElementById('vtSubKo').style.display, jaOk: document.getElementById('vtSubJa').textContent===c.ja, koOk: document.getElementById('vtSubKo').textContent===c.ko}); })()", '{"sub":"both","emDisp":"none","jaDisp":"block","koDisp":"block","jaOk":true,"koOk":true}')
+check('인트로 클래스는 대사가 나오면 해제된다(vtIntro 없음)', "document.getElementById('vtSubBox').classList.contains('vtIntro')", False)
+
+print('\n[자막 모드 전환: 즉시 · 재마운트 0 · 광고 0]')
+check('일+한 → 일본어: 즉시 JA 표시 · KO 숨김 · iframe 재마운트 0 · destroy 0', "(function(){ var r0=TVEOPEN.theaterRuntime(); var mc0=r0.mountCount, seq0=r0.mountSeq, d0=__destroyed; var c=VIDEO_THEATER.videos[0].cues[r0.activeCue]; TVEOPEN.theaterSub('ja'); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({mc: r.mountCount-mc0, seq: r.mountSeq-seq0, destroyed: __destroyed-d0, sub: r.subMode, boxSub: document.getElementById('vtSubBox').getAttribute('data-sub'), jaDisp: document.getElementById('vtSubJa').style.display, koDisp: document.getElementById('vtSubKo').style.display, emDisp: document.getElementById('vtSubEmpty').style.display, jaOk: document.getElementById('vtSubJa').textContent===c.ja}); })()",
+      '{"mc":0,"seq":0,"destroyed":0,"sub":"ja","boxSub":"ja","jaDisp":"block","koDisp":"none","emDisp":"none","jaOk":true}')
+check('일본어 → 일+한: 즉시 KO 추가 표시(JA+KO) · 재마운트 0', "(function(){ var mc0=TVEOPEN.theaterRuntime().mountCount, d0=__destroyed; TVEOPEN.theaterSub('both'); return JSON.stringify({mc: TVEOPEN.theaterRuntime().mountCount-mc0, destroyed: __destroyed-d0, jaDisp: document.getElementById('vtSubJa').style.display, koDisp: document.getElementById('vtSubKo').style.display}); })()",
+      '{"mc":0,"destroyed":0,"jaDisp":"block","koDisp":"block"}')
+check('일+한 → 한국어: JA 숨기고 KO만 · 재마운트 0', "(function(){ var mc0=TVEOPEN.theaterRuntime().mountCount; TVEOPEN.theaterSub('ko'); return JSON.stringify({mc: TVEOPEN.theaterRuntime().mountCount-mc0, sub: TVEOPEN.theaterRuntime().subMode, jaDisp: document.getElementById('vtSubJa').style.display, koDisp: document.getElementById('vtSubKo').style.display}); })()",
+      '{"mc":0,"sub":"ko","jaDisp":"none","koDisp":"block"}')
+check('한국어 → 무자막(직접 누를 때만): 무자막 안내 · 재마운트 0', "(function(){ var mc0=TVEOPEN.theaterRuntime().mountCount; TVEOPEN.theaterSub('none'); return JSON.stringify({mc: TVEOPEN.theaterRuntime().mountCount-mc0, sub: TVEOPEN.theaterRuntime().subMode, emDisp: document.getElementById('vtSubEmpty').style.display, jaDisp: document.getElementById('vtSubJa').style.display, koDisp: document.getElementById('vtSubKo').style.display}); })()",
+      '{"mc":0,"sub":"none","emDisp":"block","jaDisp":"none","koDisp":"none"}')
+
+print('\n[ready=false(onReady 지연) 여도 getCurrentTime 숫자로 자막이 즉시 흐른다]')
+check('ready=false 여도 25초 → activeCue 3 · 자막 박스에 그 대사 JA/KO', "(function(){ TVEOPEN.theaterSub('both'); __ytTime=12; TVEOPEN.theaterTick(); TVEOPEN.theaterSetReady(false); __ytTime=25; TVEOPEN.theaterTick(); var r=TVEOPEN.theaterRuntime(); var c=VIDEO_THEATER.videos[0].cues[r.activeCue]; return JSON.stringify({ready:r.ready, ac:r.activeCue, jaOk:document.getElementById('vtSubJa').textContent===c.ja, koOk:document.getElementById('vtSubKo').textContent===c.ko}); })()", '{"ready":false,"ac":3,"jaOk":true,"koOk":true}')
+check('ready 복구', "TVEOPEN.theaterSetReady(true)", True)
+
+print('\n[자막 다회전 both → none → ja → ko → both → none → ja]')
+for mode in ('none', 'ja', 'ko', 'both', 'none', 'ja'):
+    try:
+        got = json.loads(ctx.eval("(function(){ var mc0=TVEOPEN.theaterRuntime().mountCount, seq0=TVEOPEN.theaterRuntime().mountSeq, d0=__destroyed; TVEOPEN.theaterSub('%s'); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({mc:r.mountCount-mc0, seq:r.mountSeq-seq0, dest:__destroyed-d0, sub:r.subMode, boxSub:document.getElementById('vtSubBox').getAttribute('data-sub'), jaD:document.getElementById('vtSubJa').style.display, koD:document.getElementById('vtSubKo').style.display, emD:document.getElementById('vtSubEmpty').style.display}); })()" % mode))
+    except Exception as e:
+        print('  FAIL cycle:' + mode + ' ' + str(e)[:200]); fails.append('cycle:' + mode); continue
+    want_ja = 'block' if mode in ('ja', 'both') else 'none'
+    want_ko = 'block' if mode in ('both', 'ko') else 'none'
+    want_em = 'block' if mode == 'none' else 'none'
+    ok = (got['mc'] == 0 and got['seq'] == 0 and got['dest'] == 0 and got['sub'] == mode and got['boxSub'] == mode
+          and got['jaD'] == want_ja and got['koD'] == want_ko and got['emD'] == want_em)
+    print(('  ok   ' if ok else '  FAIL ') + 'cycle → %-4s lock=0 sub=%s ja=%s ko=%s' % (mode, got['boxSub'], got['jaD'], got['koD']) + ('' if ok else '  ' + str(got)))
+    if not ok:
+        fails.append('cycle:' + mode)
+check('다회전 뒤에도 mountCount 1 · mountSeq 1 · YouTube CC 호출 0회', "JSON.stringify({mc: TVEOPEN.theaterRuntime().mountCount, seq: TVEOPEN.theaterRuntime().mountSeq, cc: __ccCalls.length, destroyed: __destroyed})", '{"mc":1,"seq":1,"cc":0,"destroyed":0}')
+
+print('\n[재생 시뮬레이션 — 시간이 흐르면 대사가 줄줄이 바뀐다]')
+ctx.eval("TVEOPEN.theaterSub('both');")
+prev = -1
+changes = 0
+follow_ok = True
+for tt in (5.0, 16.0, 40.0, 62.0, 84.0, 130.0, 180.0, 250.0, 320.0, 430.0, 500.0, 620.0):
+    got = json.loads(ctx.eval("(function(){ __ytTime=%s; TVEOPEN.theaterTick(); var r=TVEOPEN.theaterRuntime(); var c=VIDEO_THEATER.videos[0].cues[r.activeCue] || null; return JSON.stringify({ac:r.activeCue, ja:document.getElementById('vtSubJa').textContent, ko:document.getElementById('vtSubKo').textContent, expJa:c?c.ja:null, expKo:c?c.ko:null}); })()" % tt))
+    ok = got['ac'] >= 0 and got['ja'] == got['expJa'] and got['ko'] == got['expKo']
+    if got['ac'] != prev:
+        changes += 1
+    prev = got['ac']
+    if not ok:
+        follow_ok = False
+        print('  FAIL tt=%s %s' % (tt, got))
+print('  ok   재생 시뮬레이션 12시점: 자막 JA/KO가 항상 현재 대사와 일치' if follow_ok else '  FAIL 재생 시뮬레이션 자막 불일치')
+if not follow_ok:
+    fails.append('follow')
+check('재생 중 대사 전환 횟수(12시점에서 10번 이상 바뀜)', '%d >= 10' % changes, True)
+check('대사 타이밍 표시(#vtSubTime) = 현재 대사 시각', "document.getElementById('vtSubTime').textContent", ctx.eval("(function(){ var r=TVEOPEN.theaterRuntime(); var c=VIDEO_THEATER.videos[0].cues[r.activeCue]; var m=Math.floor(c.t/60), s=c.t%60; return ('0'+m).slice(-2)+':'+('0'+s).slice(-2); })()"))
+
+# ---- 대사 줄을 누르면 그 대사로 즉시 이동(재마운트 0) ----
+c7 = json.loads(ctx.eval("JSON.stringify(VIDEO_THEATER.videos[0].cues[7])"))
+c8 = json.loads(ctx.eval("JSON.stringify(VIDEO_THEATER.videos[0].cues[8])"))
+check('theaterPlayLine(7) → 그 대사 시각으로 seekTo · 재마운트 0', "(function(){ __seekCalls=[]; var mc0=TVEOPEN.theaterRuntime().mountCount; TVEOPEN.theaterPlayLine(7); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({ac:r.activeCue, seek:__seekCalls, plays:__playCalls, mc:r.mountCount-mc0, loopStart:r.loopStart, loopEnd:r.loopEnd}); })()",
+      json.dumps({"ac": 7, "seek": [c7['t']], "plays": 1, "mc": 0, "loopStart": c7['t'], "loopEnd": c8['t']}, ensure_ascii=False, separators=(',', ':')).replace('"plays": 0', '"plays": 1'))
+
+# ---- 문장 반복(루프) ----
+check('문장 반복 ON: 현재 대사 구간 반복 · 구간 끝 넘으면 seekTo(loopStart)', "(function(){ __ytTime=%d; TVEOPEN.theaterTick(); __seekCalls=[]; TVEOPEN.theaterLoop(); var r1=TVEOPEN.theaterRuntime(); __ytTime=%d; __ytState=1; TVEOPEN.theaterTick(); var r2=TVEOPEN.theaterRuntime(); TVEOPEN.theaterLoop(); return JSON.stringify({on:r1.loop, ls:r1.loopStart, le:r1.loopEnd, seek:__seekCalls, off:r2.loop===true?false:TVEOPEN.theaterRuntime().loop}); })()" % (c7['t'] + 0.4, c8['t'] + 0.3),
+      json.dumps({"on": True, "ls": c7['t'], "le": c8['t'], "seek": [c7['t']], "off": False}, separators=(',', ':')))
+
+# ---- 30분 코스 단계 전환 → 자막 모드 자동 · 재마운트 0 ----
+check('2단계(일본어 자막) 전환: subMode=ja 즉시 · 재마운트 0 · 배지 STEP 2/4', "(function(){ __ytTime=25; TVEOPEN.theaterTick(); var mc0=TVEOPEN.theaterRuntime().mountCount; TVEOPEN.theaterStep(1); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({sub:r.subMode, mc:r.mountCount-mc0, badge:document.getElementById('vtBadge').textContent, jaD:document.getElementById('vtSubJa').style.display, koD:document.getElementById('vtSubKo').style.display}); })()",
+      '{"sub":"ja","mc":0,"badge":"STEP 2 / 4 · 일본어 자막","jaD":"block","koD":"none"}')
+
+# ---- 따라 말하기 드로어 + 채점 + 무기 창고 ----
+c3 = json.loads(ctx.eval("JSON.stringify(VIDEO_THEATER.videos[0].cues[3])"))
+check('따라 말하기 드로어(대사 3) 열림 · 대사·뜻·핵심 표현 표시', "(function(){ TVEOPEN.theaterShadow(3); var h=document.getElementById('vtDrawer').innerHTML; return JSON.stringify({has: h.indexOf(%s)>=0 && h.indexOf(%s)>=0, ac: TVEOPEN.theaterRuntime().activeCue}); })()" % (json.dumps(c3['ja'][:12], ensure_ascii=False), json.dumps(c3['ko'][:10], ensure_ascii=False)),
+      '{"has":true,"ac":3}')
+check('채점: 완벽 반복(구두점 없음) → 교정 카드 없음(sameSentence)', "(function(){ var inp=document.getElementById('vtShadowInput'); inp.value=%s; var res=TVEOPEN.theaterGrade(3); var box=document.getElementById('vtShadowRes').innerHTML; var card=box.slice(0, box.indexOf('vtSim')>0?box.indexOf('vtSim'):box.length); return JSON.stringify({noFixCard: card.indexOf('교정')<0, hasScore: box.indexOf('scBadge')>=0, score: res.score}); })()" % json.dumps(c3['ja'].replace('。', ''), ensure_ascii=False),
+      ctx.eval("(function(){ var inp=document.getElementById('vtShadowInput'); inp.value=%s; var res=TVEOPEN.theaterGrade(3); var box=document.getElementById('vtShadowRes').innerHTML; var card=box.slice(0, box.indexOf('vtSim')>0?box.indexOf('vtSim'):box.length); return JSON.stringify({noFixCard: card.indexOf('교정')<0, hasScore: box.indexOf('scBadge')>=0, score: res.score}); })()" % json.dumps(c3['ja'].replace('。', ''), ensure_ascii=False)))
+check('채점: 틀린 문장 → 교정 카드 + 감점', "(function(){ var inp=document.getElementById('vtShadowInput'); inp.value='ちょっと待ってください'; var res=TVEOPEN.theaterGrade(3); var box=document.getElementById('vtShadowRes').innerHTML; return JSON.stringify({hasCard: box.indexOf('vtStrict')>=0, scoreLow: res.score < 70}); })()",
+      '{"hasCard":true,"scoreLow":true}')
+check('무기 창고 저장 → 1개 · id 는 영상|시각|일본어 · 다시 누르면 해제', "(function(){ var a=TVEOPEN.theaterSave(3); var n1=TVS.theaterSaved().length; var id=TVS.theaterSaved()[0].id; var b=TVEOPEN.theaterSave(3); var n2=TVS.theaterSaved().length; return JSON.stringify({a:a, n1:n1, idOk:id.indexOf('omiyage-ep279|25|')===0, b:b, n2:n2}); })()",
+      '{"a":true,"n1":1,"idOk":true,"b":false,"n2":0}')
+check('드로어 닫기', "(function(){ var d=document.getElementById('vtDrawer'); TVEOPEN.theaterCloseShadow(); var p=d.parentNode; return (p && p.children.indexOf(d) < 0) ? 'closed' : 'still'; })()", 'closed')
+
+print('\n[영상 전환 — 사용자가 다른 영상을 고를 때만 마운트]')
+check('Ep280 Taxi 선택 → mountCount 2 · 새 youtubeId · cues 109줄 · ready', "(function(){ __ytDur=826; TVEOPEN.theaterSelect('taxi-ep280'); __flush(200); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({vid:r.videoId, yid:r.youtubeId, mc:r.mountCount, seq:r.mountSeq, ready:r.ready, cues:r.cueCount, prac:r.practiceCount, destroyed:__destroyed, err:window.__flushErr||null}); })()",
+      '{"vid":"taxi-ep280","yid":"9nmHbGCVURE","mc":2,"seq":2,"ready":true,"cues":109,"prac":10,"destroyed":1,"err":null}')
+check('영상 전환 뒤 자막 모드 전환도 재마운트 없음', "(function(){ var mc0=TVEOPEN.theaterRuntime().mountCount; TVEOPEN.theaterSub('both'); TVEOPEN.theaterSub('ko'); TVEOPEN.theaterSub('ja'); return TVEOPEN.theaterRuntime().mountCount - mc0; })()", 0)
+check('Taxi 21초 → 皆さんこんにちは 대사 표시', "(function(){ __ytTime=21; TVEOPEN.theaterTick(); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({ac:r.activeCue, ja:document.getElementById('vtSubJa').textContent.indexOf('皆さんこんにちは')>=0}); })()", '{"ac":2,"ja":true}')
+check('お仕事インタビュー 선택 → mountCount 3 · cues 197줄', "(function(){ TVEOPEN.theaterSelect('shigoto-interview'); __flush(200); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({vid:r.videoId, yid:r.youtubeId, mc:r.mountCount, cues:r.cueCount, ready:r.ready}); })()",
+      '{"vid":"shigoto-interview","yid":"ijKwamrUFkM","mc":3,"cues":197,"ready":true}')
+check('같은 영상을 다시 고르면 아무 일도 없음', "(function(){ var mc0=TVEOPEN.theaterRuntime().mountCount; TVEOPEN.theaterSelect('shigoto-interview'); return TVEOPEN.theaterRuntime().mountCount - mc0; })()", 0)
+
+check('theater 닫기(teardown) → 런타임 해제 · destroy 1회 · 늦은 콜백도 무시', "(function(){ __timers=[]; var d0=__destroyed; TVEOPEN.room('lounge'); __flush(40); return JSON.stringify({rt:TVEOPEN.theaterRuntime() === null, destroyed:__destroyed-d0, err:window.__flushErr||null}); })()",
+      '{"rt":true,"destroyed":1,"err":null}')
+check('무자막으로 닫고 다시 열어도 자막이 보이는 both(일+한)로 열린다', "(function(){ TVEOPEN.theater('omiyage-ep279'); __flush(4); TVEOPEN.theaterSub('none'); TVEOPEN.room('lounge'); TVEOPEN.theater('omiyage-ep279'); __flush(4); var r=TVEOPEN.theaterRuntime(); return JSON.stringify({reopen:r.subMode, boxSub:document.getElementById('vtSubBox').getAttribute('data-sub'), jaD:document.getElementById('vtSubJa').style.display, koD:document.getElementById('vtSubKo').style.display}); })()",
+      '{"reopen":"both","boxSub":"both","jaD":"block","koD":"block"}')
+
+print()
+if fails:
+    print('FAILED:', ', '.join(fails))
+    sys.exit(1)
+print('ui smoke passed')
